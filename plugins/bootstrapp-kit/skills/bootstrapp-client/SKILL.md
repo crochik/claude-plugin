@@ -132,17 +132,21 @@ messages. The scripts that register and send are in `bootstrapp-apiscript`.
 When the app added `@plugin.llm`, `generated/openapi.yaml` has the chat
 operations (tag `LlmChat`): `add_plugin` assigns them to every profile the
 app has then, so after adding a profile call `add_plugin` for `llm` again
-and regenerate the spec. An action's script starts the chat and
-returns its id; the client then sends each message to
-`POST /openapi/api/Llm/Chat({chatId})/Stream` with `{ "message": "..." }`
-and the user's token, and reads server-sent events as they arrive: a
-`welcome` event (a new chat's welcome message), unnamed events
-`{ "content": "..." }` with the next piece of the answer (append them),
-`error` `{ "message" }`, and `end` `{ "chatId" }`. Use a streaming
-fetch (`EventSource` can't POST or send the token). `TakeLlmChatTurn`
-(`.../Result`) answers the whole turn at once, `GetLlmChat` returns the
-chat with its messages (to show history) and `ListLlmChats` the
-user's chats. Only the user who started a chat can call these on it; a
+and regenerate the spec and the client. An action's script starts the chat
+and returns its id. Use the generated client's methods and types for
+`ListLlmChats` (the user's chats), `GetLlmChat` (a chat with its messages,
+for history) and `TakeLlmChatTurn` (one whole turn, no streaming).
+
+`StreamLlmChatTurn` answers with server-sent events, which generated
+clients read as one body at the end, so don't call its generated method.
+Add one streaming helper to the wrapper instead: it takes the generated
+`LlmChatTurnRequest` type, uses the client's base URL and token, posts to
+that operation's path (`/openapi/api/Llm/Chat({chatId})/Stream`, as the
+spec lists it) with a streaming fetch (`EventSource` can't POST or send
+the token), and yields the events as they arrive: `welcome` (a new chat's
+welcome message), unnamed events `{ "content": "..." }` with the next
+piece of the answer (append them), `error` `{ "message" }`, and `end`
+`{ "chatId" }`. Only the user who started a chat can call these on it; a
 turn is refused while another is generating, so disable sending until
 `end`.
 

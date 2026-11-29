@@ -130,7 +130,9 @@ messages. The scripts that register and send are in `bootstrapp-apiscript`.
 ## LLM chats
 
 When the app added `@plugin.llm`, `generated/openapi.yaml` has the chat
-operations (tag `LlmChat`). An action's script starts the chat and
+operations (tag `LlmChat`): `add_plugin` assigns them to every profile the
+app has then, so after adding a profile call `add_plugin` for `llm` again
+and regenerate the spec. An action's script starts the chat and
 returns its id; the client then sends each message to
 `POST /openapi/api/Llm/Chat({chatId})/Stream` with `{ "message": "..." }`
 and the user's token, and reads server-sent events as they arrive: a

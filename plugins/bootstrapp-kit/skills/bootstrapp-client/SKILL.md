@@ -127,6 +127,23 @@ registering the device token after sign-in, refreshing it, unregistering
 it on sign-out, and handling foreground, background, tapped and silent
 messages. The scripts that register and send are in `bootstrapp-apiscript`.
 
+## LLM chats
+
+When the app added `@plugin.llm`, `generated/openapi.yaml` has the chat
+operations (tag `LlmChat`). An action's script starts the chat and
+returns its id; the client then sends each message to
+`POST /openapi/api/Llm/Chat({chatId})/Stream` with `{ "message": "..." }`
+and the user's token, and reads server-sent events as they arrive: a
+`welcome` event (a new chat's welcome message), unnamed events
+`{ "content": "..." }` with the next piece of the answer (append them),
+`error` `{ "message" }`, and `end` `{ "chatId" }`. Use a streaming
+fetch (`EventSource` can't POST or send the token). `TakeLlmChatTurn`
+(`.../Result`) answers the whole turn at once, `GetLlmChat` returns the
+chat with its messages (to show history) and `ListLlmChats` the
+user's chats. Only the user who started a chat can call these on it; a
+turn is refused while another is generating, so disable sending until
+`end`.
+
 ## Named views
 
 A query the app runs again and again (open orders, my tasks) is a **named

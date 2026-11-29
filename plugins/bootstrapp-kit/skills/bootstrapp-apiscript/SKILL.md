@@ -276,7 +276,7 @@ in the network policy. An account's own plugins only use the account's
 own providers.
 
 Code plugins today: `sample` (an example with no side effects),
-`o365.email`, `google.push` and `github`
+`o365.email`, `google.push`, `llm` (below) and `github`
 (GitHub REST API with a token from the account's `github` integration,
 always that provider, so it has no settings;
 rule book, "@plugin.github"). With nobody connected, `github` calls go
@@ -332,6 +332,43 @@ not a template there, so build the text in the script.
   never in chat. The app's side (Firebase project, token registration on
   sign-in, sign-out, message handlers) is in `bootstrapp-client`'s
   `references/push-notifications.md`.
+
+### LLMs (`@plugin.llm`)
+
+`plugins/llm.json` (settings, all optional: `defaultProvider`,
+`defaultModel`, `allowedModels` like `"claude-*,gpt-5"`,
+`maxOutputTokens`) gives scripts OpenAI, Anthropic and Gemini with the
+account's own keys; there is no platform key. Setup (`pending` says
+what is missing): `add_integration` for each provider used
+(`anthropic`, `openai`, `gemini`), a key (account wide:
+`set_account_integration`, then the developer types `apiKey` in the
+designer, never in chat; users or organization managers can set their
+own with `@system.integration.set`, the most specific wins), and the
+network policy of every script that calls it allowing the provider's
+host (`api.anthropic.com`, `api.openai.com`,
+`generativelanguage.googleapis.com`). Calls take seconds: give the
+action a `timeoutSeconds` (60 s by default).
+
+- `llm.complete({ prompt | messages, system, provider, model,
+  maxOutputTokens, effort, schema })` → `{ text, json, usage, ... }`
+  (`json` is the parsed answer when you pass a JSON `schema`).
+- `llm.classify(input, labels, { instructions, multiple, includeReason })`
+  → `{ label, labels, reason }`; the label is always one of `labels`.
+- `llm.extract(input, "app.<app>.Lead")` → an object of that class's
+  plain fields (no ids or references), ready for its `create`.
+- `llm.request(provider, method, path, body?)` → `{ ok, status, json,
+  text }` for any other endpoint (embeddings, token counts); not metered.
+
+Chats the user sees as they are written stream to the app, not to the
+script: the script calls `llm.startChat({ assistant | system, values,
+name })` and returns `chat.id`; the app streams each turn from the
+spec's `StreamLlmChatTurn` (`bootstrapp-client`, "LLM chats"). A chat
+is an `ai.Chat` the calling user owns: only they can read it or take
+turns, whatever their profile, so start it from an action the user
+calls (not a class event script). `llm.nextMessage(chatId, text)` takes
+a turn in the script instead, `getChat` / `updateChat` read and rename
+it. Reusable prompts are assistants (`assistants/<name>.json`). Each
+call is recorded as LLM usage for the account.
 
 Read the exact types with `get_plugin` (`declarations`) or in
 `platform.d.ts` once added.

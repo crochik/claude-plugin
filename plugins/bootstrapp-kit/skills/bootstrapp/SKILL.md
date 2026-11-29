@@ -46,6 +46,7 @@ bootstrapp/
   events/<fullObjectType>.<created|updated>.<scriptName>.ts   one behavior run after an object of the class
                                 is created or updated (several per class and event)
   webhooks/<name>.json          an inbound webhook = replace_webhook (secrets as ${env:NAME})
+  assistants/<name>.json        an assistant for @plugin.llm chats = replace_assistant ({ name, ...assistant })
   network/<name>.json           a network policy (HTTP calls @system.http may make) and the actions/class
                                 event scripts whose runs it binds
   plugins/<name>.json           an optional plugin the app adds = add_plugin ({ name, settings? }), so scripts can import @plugin.<name> (@api.<name> for plugins/api.<name>.json)

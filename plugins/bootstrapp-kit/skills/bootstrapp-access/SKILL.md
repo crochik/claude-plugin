@@ -21,6 +21,11 @@ matters, since **the server's copy wins**.
   server refuses it. Your apps' classes give you every permission; on a
   class no app owns, `system.*` included (granted with `profileApp`), it's
   your own access there.
+- An app that needs platform classes (`User`, `ObjectType`, ...) can start
+  its default profile with another profile's access to them:
+  `copyAccessFrom` in `app.json` (`init_app`), e.g. a new account's `Admin`
+  profile. Sign-ups get that access too until `auth.json` points sign-up at a
+  restricted profile.
 - `replace_class_access` only changes classes of apps you own. Access to a
   class no app owns (outside `app.*`, `system.*` included) is proposed with
   `replace_class_access_draft` (same arguments) as a class draft, which the

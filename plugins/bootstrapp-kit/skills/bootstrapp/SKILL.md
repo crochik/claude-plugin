@@ -33,11 +33,7 @@ Everything this kit writes lives in one folder, `bootstrapp/`, at the root of
 the user's repository (new or existing). It sits next to the app's own code
 and never requires an empty directory. If an `app.json` already exists
 somewhere else (`find . -name app.json -path '*bootstrapp*'`), use that folder
-instead. If the repository already has a `bootstrapp/` folder that is not
-this kit's (no `app.json`; it holds the app's own code, such as a Flutter
-package), never write into it: put the record in `bootstrapp_backend/` and
-pass `--dir bootstrapp_backend` to the state helper. Wherever these skills
-say `bootstrapp/`, read the folder the app actually uses.
+instead.
 
 ```
 bootstrapp/

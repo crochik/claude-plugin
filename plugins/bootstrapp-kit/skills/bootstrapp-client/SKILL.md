@@ -29,18 +29,6 @@ were never applied won't be in it.
    - `wrapper`: the hand-written module the rest of the app imports
      (`src/lib/bootstrapp.ts`, `lib/bootstrapp/client.dart`).
 3. **Generate.** In order of preference:
-   - The BootstrApp client generator MCP server, when its tools
-     (`list_client_presets`, `preview_client`, `generate_client`,
-     `regenerate_client`) are available. It writes the client into the
-     GitHub repository as a pull request. The spec URL from
-     `generate_openapi_spec` works only once, so commit
-     `generated/openapi.yaml` and push it to the branch the client is
-     generated from first, then pass it as `specPath` (from the repository
-     root), never as `specUrl`. Pick the preset from `list_client_presets`
-     (`typescript`, `dart`, `flutter`, ...), check it with `preview_client`,
-     then `generate_client` with `path` = `outputDir` (dry run first). After
-     the spec changes, commit the new spec and call `regenerate_client`.
-     Record `client.generator: "mcp"` and the preset in `app.json`.
    - The BootstrApp generator, when `bootstrapp-gen-<language>` is on `PATH`:
      `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <language>`
      (first argument must be absolute).

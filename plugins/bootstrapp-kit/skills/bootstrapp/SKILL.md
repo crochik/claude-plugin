@@ -18,7 +18,9 @@ kit has one skill for each:
 | Client | A strongly typed client generated from the OpenAPI spec the MCP server produces. | `bootstrapp-client` |
 
 Moving an existing app onto BootstrApp has its own skill:
-`bootstrapp-migration`.
+`bootstrapp-migration`. A class's **flow** (steps that run on its events,
+configured rather than coded) is edited with the designer plugin's tools:
+`bootstrapp-flows`.
 
 There is **no required order** beyond real dependencies (the app must be
 initialized with `init_app` before any other tool that takes an app name;

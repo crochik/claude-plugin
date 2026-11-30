@@ -7,7 +7,9 @@ license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use re
 # Building flows
 
 Every top level class of an app has a default **flow**: steps that run on its
-events. The designer's flow builder edits it; so do the MCP's flow tools,
+events. A class can have other flows too (a record moves onto one with an
+Initiate Flow step); every flow tool takes an optional `flowId` for those,
+and works on the default flow without it. The designer's flow builder edits it; so do the MCP's flow tools,
 which come with the **designer plugin**. The tools' arguments and results
 are in the server's `bootstrapp://reference/tools.md` ("Flows"); this skill
 is the workflow.

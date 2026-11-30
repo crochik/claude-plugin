@@ -29,7 +29,10 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
   and `-`. Only used when the app is created.
 - `title` → `init_app.appTitle` (shown on the login consent screen).
 - `description` → `init_app.appDescription`. A real paragraph.
-- `client` is optional and only used by the `bootstrapp-client` skill.
+- `client` is optional and only used by the `bootstrapp-client` skill:
+  `language`, `outputDir`, `wrapper`, and how the client is generated:
+  `generator` (`mcp` for the client generator MCP server, with its
+  `preset`) or `command` (a standard generator's exact command line).
 
 ## `classes/<fullObjectType>.json`
 

@@ -12,8 +12,9 @@ Use the `bootstrapp-client` skill. Arguments: `$ARGUMENTS`
    since the spec only contains what is registered.
 2. Follow the skill: download the spec to
    `bootstrapp/generated/openapi.yaml`, settle `client` settings in
-   `app.json`, generate into the dedicated output folder (BootstrApp
-   generator via
+   `app.json`, generate into the dedicated output folder (the client
+   generator MCP server's `generate_client` with the committed spec as
+   `specPath` when its tools are available, else the BootstrApp generator via
    `${CLAUDE_PLUGIN_ROOT}/skills/bootstrapp-client/scripts/generate_api.sh`
    when `bootstrapp-gen-<language>` is installed, otherwise a standard
    generator the user agrees to), update the wrapper, and compile.

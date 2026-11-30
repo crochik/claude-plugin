@@ -127,6 +127,28 @@ registering the device token after sign-in, refreshing it, unregistering
 it on sign-out, and handling foreground, background, tapped and silent
 messages. The scripts that register and send are in `bootstrapp-apiscript`.
 
+## LLM chats
+
+When the app added `@plugin.llm`, `generated/openapi.yaml` has the chat
+operations (tag `LlmChat`): `add_plugin` assigns them to every profile the
+app has then, so after adding a profile call `add_plugin` for `llm` again
+and regenerate the spec and the client. An action's script starts the chat
+and returns its id. Use the generated client's methods and types for all
+of them: `ListLlmChats` (the user's chats), `GetLlmChat` (a chat with its
+messages, for history), `TakeLlmChatTurn` (one whole turn) and
+`StreamLlmChatTurn`, which the BootstrApp generator makes a streaming method
+(`async *streamLlmChatTurn(chatId, { message })` yielding
+`LlmChatStreamEvent`s in TypeScript, a `Stream<LlmChatStreamEvent>` in
+Dart). Switch on each event's `event`: `welcome` (a new chat's welcome
+message, in `content`), `content` (the next piece of the answer: append
+it), `error` (`message`), then always `end` (`chatId`). Only the user who
+started a chat can call these on it; a turn is refused while another is
+generating, so disable sending until `end`. With a standard OpenAPI
+generator instead, the stream method waits for the whole body: write that
+one call in the wrapper with a streaming fetch on the operation's path
+(`EventSource` can't POST or send the token) and parse each `data:` line
+as an `LlmChatStreamEvent`.
+
 ## Named views
 
 A query the app runs again and again (open orders, my tasks) is a **named

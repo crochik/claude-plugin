@@ -10,7 +10,7 @@
 //   node bootstrapp-state.mjs check             [--dir bootstrapp] [--json]
 //   node bootstrapp-state.mjs plan              [--dir bootstrapp] [--summary]
 //   node bootstrapp-state.mjs record <kind> <name...> [--dir bootstrapp] [--id <networkPolicyId>]
-//        kind: app | profile | class | access | action | action-access | plugin | shared-script | script | event-script | network-policy | webhook | auth
+//        kind: app | profile | class | access | action | action-access | plugin | shared-script | script | event-script | network-policy | webhook | assistant | auth
 //        (network-policy: --id is the id replace_network_policy returned)
 //
 // No dependencies; Node 18+.
@@ -59,7 +59,7 @@ const CLAIM_PATH = /^(Objects\.(User|Organization|Account)(\..+)?|Object\.Profil
 // words the ApiScript grammar reserves: a property with one of these names can't follow "." in a script
 const SCRIPT_RESERVED = new Set(["as", "from", "of", "number", "string", "boolean", "any", "Record", "import", "const", "let", "function", "if", "else", "for", "while", "return", "throw", "true", "false", "null"]);
 const INT32_MAX = 2147483647;
-const KINDS = { app: null, profile: "profiles", class: "classes", access: "access", action: "actions", "action-access": "actionAccess", plugin: "plugins", "shared-script": "sharedScripts", script: "scripts", "event-script": "eventScripts", "network-policy": "networkPolicies", webhook: "webhooks", auth: null };
+const KINDS = { app: null, profile: "profiles", class: "classes", access: "access", action: "actions", "action-access": "actionAccess", plugin: "plugins", "shared-script": "sharedScripts", script: "scripts", "event-script": "eventScripts", "network-policy": "networkPolicies", webhook: "webhooks", assistant: "assistants", auth: null };
 // network/<name>.json: the HTTP calls (@system.http) a run started by one of the scripts it lists may make, the actions and
 // shared scripts it calls included (replace_network_policy + set_script_network_policy). The server keeps policies by id
 // (ledger) and saves them inactive: someone activates them outside the MCP server, and a change to an active one is
@@ -80,6 +80,11 @@ const CLASS_EVENTS = { created: "Created", updated: "Updated" };
 const EVENT_FILE = /^(?<cls>.+)\.(?<event>created|updated)\.(?<script>[^.]+)$/;
 // webhooks/<name>.json: the replace_webhook arguments (without appName). replace_webhook makes the event classes:
 // app.<app>.webhook.WebhookEvent (the base) and app.<app>.webhook.<Name>WebhookEvent per webhook
+// assistants/<name>.json: an ai.Assistant for @plugin.llm chats, { name, ...the replace_assistant assistant argument }
+const ASSISTANT_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+const ASSISTANT_PROVIDERS = ["openai", "anthropic", "gemini"];
+const ASSISTANT_FIELDS = ["name", "description", "provider", "model", "systemPrompt", "welcomeMessage", "inputs", "responseClass", "contentType", "chatStatuses", "profiles"];
+const ASSISTANT_STATUSES = ["New", "Ready", "Generating", "Error"];
 const WEBHOOK_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const WEBHOOK_FORMATS = ["json", "form", "xml", "raw"];
 const WEBHOOK_AUTH = {
@@ -184,13 +189,14 @@ function load() {
   const access = profileDirs.flatMap((folder) => listFiles(join("access", folder), ".json").map((file) => ({ file, folder, data: readJson(file) })));
   const actionAccess = listFiles(join("access", "actions"), ".json").map((file) => ({ file, data: readJson(file) }));
   const webhooks = listFiles("webhooks", ".json").map((file) => ({ file, data: readJson(file) }));
+  const assistants = listFiles("assistants", ".json").map((file) => ({ file, data: readJson(file) }));
   const auth = existsSync(join(dir, "auth.json")) ? { file: join(dir, "auth.json"), data: readJson(join(dir, "auth.json")) } : null;
   const network = listFiles("network", ".json").map((file) => ({ file, data: readJson(file) }));
   const plugins = listFiles("plugins", ".json").map((file) => ({ file, data: readJson(file) }));
   const ledgerPath = join(dir, "applied.json");
   const ledger = existsSync(ledgerPath) ? readJson(ledgerPath) : {};
-  for (const key of ["profiles", "classes", "access", "actions", "actionAccess", "plugins", "sharedScripts", "scripts", "eventScripts", "networkPolicies", "webhooks"]) ledger[key] ??= {};
-  return { app, classes, actions, scripts, events, shared, profiles, access, actionAccess, webhooks, auth, network, plugins, ledger, ledgerPath };
+  for (const key of ["profiles", "classes", "access", "actions", "actionAccess", "plugins", "sharedScripts", "scripts", "eventScripts", "networkPolicies", "webhooks", "assistants"]) ledger[key] ??= {};
+  return { app, classes, actions, scripts, events, shared, profiles, access, actionAccess, webhooks, assistants, auth, network, plugins, ledger, ledgerPath };
 }
 
 const accessName = (data) => `${data.profileName}/${data.fullObjectType}`;
@@ -401,10 +407,28 @@ function check(state) {
   checkAccess(state, byName, propsOf, error, warn);
   checkShared(state, byName, error, warn);
   checkWebhooks(state, byName, error, warn);
+  checkAssistants(state, byName, error, warn);
   checkNetwork(state, error, warn);
   checkPlugins(state, error, warn);
 
   return problems;
+}
+
+function checkAssistants(state, byName, error, warn) {
+  const plugins = new Set(state.plugins.filter((p) => !p.data.$error).map((p) => p.data.name));
+  if (state.assistants.length && !plugins.has("llm")) warn("assistants/", 'assistants are for @plugin.llm chats: add plugins/llm.json ({ "name": "llm" })');
+  const profiles = new Set(state.profiles.filter((p) => !p.data.$error).map((p) => p.data.name));
+  for (const { file, data } of state.assistants) {
+    const where = `assistants/${basename(file)}`;
+    if (data.$error) { error(where, data.$error); continue; }
+    if (!data.name || !ASSISTANT_NAME.test(data.name)) error(where, "name is required: 1 to 64 letters, digits, - or _");
+    else if (basename(file, ".json") !== data.name) warn(where, `file name should be ${data.name}.json`);
+    for (const key of Object.keys(data)) if (!ASSISTANT_FIELDS.includes(key)) error(where, `unknown field ${key}; use ${ASSISTANT_FIELDS.join(", ")}`);
+    if (!ASSISTANT_PROVIDERS.includes(data.provider)) error(where, `provider must be one of ${ASSISTANT_PROVIDERS.join(", ")}`);
+    if (data.responseClass && !byName.has(data.responseClass)) warn(where, `responseClass ${data.responseClass} has no local manifest; it must exist on the server`);
+    for (const key of Object.keys(data.chatStatuses ?? {})) if (!ASSISTANT_STATUSES.includes(key)) error(where, `chatStatuses: ${key} is not one of ${ASSISTANT_STATUSES.join(", ")}`);
+    for (const profile of data.profiles ?? []) if (profiles.size && !profiles.has(profile)) warn(where, `profiles: ${profile} has no manifest in profiles/`);
+  }
 }
 
 function checkWebhooks(state, byName, error, warn) {
@@ -1170,6 +1194,13 @@ function diff(state) {
   for (const name of Object.keys(ledger.webhooks)) {
     if (!state.webhooks.some((w) => !w.data.$error && w.data.name === name)) items.push({ kind: "webhook", name, state: "removed" });
   }
+  for (const { data } of state.assistants) {
+    if (data.$error || !data.name) continue;
+    items.push(manifestItem("assistant", data.name, data, ledger.assistants[data.name]));
+  }
+  for (const name of Object.keys(ledger.assistants)) {
+    if (!state.assistants.some((a) => !a.data.$error && a.data.name === name)) items.push({ kind: "assistant", name, state: "removed" });
+  }
   for (const { data } of state.network) {
     if (data.$error || !data.name) continue;
     items.push({ ...manifestItem("network-policy", data.name, data, ledger.networkPolicies[data.name]), scripts: data.scripts ?? [] });
@@ -1297,6 +1328,15 @@ function plan(state) {
       args,
     });
   }
+  // after the classes (an assistant's responseClass) and profiles
+  for (const item of pending("assistant")) {
+    if (item.state === "removed") {
+      calls.push({ tool: "remove_assistant", record: ["assistant", item.name], args: { appName, name: item.name } });
+      continue;
+    }
+    const { name, ...assistant } = strip(state.assistants.find((a) => a.data.name === item.name).data);
+    calls.push({ tool: "replace_assistant", record: ["assistant", item.name], args: { appName, name, assistant } });
+  }
   for (const item of pending("event-script")) {
     const { cls, event, script } = EVENT_FILE.exec(item.name).groups;
     const args = { fullObjectType: cls, classEvent: CLASS_EVENTS[event], scriptName: script };
@@ -1416,7 +1456,7 @@ function record(state, kind, names) {
   }
   const ordered = {
     app: ledger.app, profiles: ledger.profiles, classes: ledger.classes, access: ledger.access,
-    actions: ledger.actions, actionAccess: ledger.actionAccess, plugins: ledger.plugins, sharedScripts: ledger.sharedScripts, scripts: ledger.scripts, eventScripts: ledger.eventScripts, networkPolicies: ledger.networkPolicies, webhooks: ledger.webhooks, ...(ledger.auth ? { auth: ledger.auth } : {}),
+    actions: ledger.actions, actionAccess: ledger.actionAccess, plugins: ledger.plugins, sharedScripts: ledger.sharedScripts, scripts: ledger.scripts, eventScripts: ledger.eventScripts, networkPolicies: ledger.networkPolicies, webhooks: ledger.webhooks, assistants: ledger.assistants, ...(ledger.auth ? { auth: ledger.auth } : {}),
   };
   writeFileSync(state.ledgerPath, `${JSON.stringify(ordered, null, 2)}\n`);
   console.log(`recorded ${kind}: ${names.join(", ")}`);
@@ -1448,7 +1488,7 @@ switch (command) {
     console.log(`App: ${state.app?.name ?? "(no app.json)"}${state.app?.title ? ` (${state.app.title})` : ""}`);
     const generated = ["platform.d.ts", "openapi.yaml"].map((f) => `${f}: ${existsSync(join(dir, "generated", f)) ? "present" : "missing"}`);
     console.log(`Generated: ${generated.join(", ")}`);
-    const titles = { profile: "Profiles", class: "Classes", access: "Class access (profile/class)", action: "Actions", "action-access": "Action access", plugin: "Plugins", "shared-script": "Shared scripts", script: "Action scripts", "event-script": "Class event scripts", "network-policy": "Network policies", webhook: "Webhooks", auth: "Sign-in (auth.json)" };
+    const titles = { profile: "Profiles", class: "Classes", access: "Class access (profile/class)", action: "Actions", "action-access": "Action access", plugin: "Plugins", "shared-script": "Shared scripts", script: "Action scripts", "event-script": "Class event scripts", "network-policy": "Network policies", webhook: "Webhooks", assistant: "Assistants (@plugin.llm)", auth: "Sign-in (auth.json)" };
     for (const kind of Object.keys(titles)) {
       const group = items.filter((i) => i.kind === kind);
       if (!group.length) continue;

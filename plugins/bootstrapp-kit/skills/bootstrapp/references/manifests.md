@@ -499,6 +499,36 @@ file's plugin after them (`remove_plugin`, refused while a script still
 imports it). Regenerate `generated/platform.d.ts` after adding one: it
 declares the modules of the plugins the app added.
 
+## `assistants/<name>.json`
+
+An assistant (`ai.Assistant`) that `@plugin.llm` chats start from
+(`llm.startChat({ assistant: "support" })`): `{ name, ...the
+replace_assistant assistant argument }`. Only for an app that added
+`llm` (`plugins/llm.json`).
+
+```json
+{
+  "name": "support",
+  "description": "Answers customers about their orders",
+  "provider": "anthropic",
+  "systemPrompt": "You help {{customer}} with orders of the Acme shop. Be brief.",
+  "welcomeMessage": "Hi! How can I help with your order?",
+  "contentType": "text/markdown",
+  "profiles": ["Customer"]
+}
+```
+
+`provider` is `openai`, `anthropic` or `gemini`; `model` is optional
+(the provider's default). `systemPrompt` is a Handlebars template that
+reads `startChat`'s `values` (`inputs` maps extra names to expressions).
+`responseClass` (a class's full name) makes every answer follow that
+class's schema. `chatStatuses` maps `New`, `Ready`, `Generating` and
+`Error` to `ai.Chat` object status ids the chat moves through.
+`profiles` (the app's profile names, default all) are whose users can
+start a chat from it. `name` is unique in the account. `plan` applies
+assistants after the classes and profiles, and a deleted file's with
+`remove_assistant`; chats already started keep their copy.
+
 ## `applied.json` (written by the state helper)
 
 ```json

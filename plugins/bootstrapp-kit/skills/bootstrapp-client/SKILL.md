@@ -163,7 +163,8 @@ platform's own classes (`Form`, `DataFormActionRequest`,
 forms: a GET returns the `Form` to render, the POST takes the form's action
 and values (`Action`, `Parameters`) and returns a `DataFormActionResponse`
 whose `nextUrl` says what to show next. Only an admin user of the account
-can call them; drafts still need Apply to change a class.
+can call them; drafts still need Apply to change a class. The plugin also
+turns on the MCP's flow tools for the app (`bootstrapp-flows`).
 
 ## Named views
 

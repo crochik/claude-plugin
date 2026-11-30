@@ -20,6 +20,7 @@ skills/
   bootstrapp-actions/        when an action is needed; scope, input/output classes
   bootstrapp-access/         profiles, permissions, row/update/delete constraints, sign-in, users
   bootstrapp-apiscript/      writing and checking ApiScripts against platform.d.ts
+  bootstrapp-flows/          a class's flow steps through the designer plugin's tools
   bootstrapp-client/         OpenAPI spec → typed client → wrapper → auth
   bootstrapp-migration/      inventory, mapping and slice plan for existing apps
 agents/

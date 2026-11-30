@@ -232,6 +232,8 @@ function check(state) {
     if (!app.title) error("app.json", "title is required");
     if (!app.description || app.description.length < 20) error("app.json", "description should be a real paragraph");
     if (app.clientId !== undefined && !CLIENT_ID.test(app.clientId)) error("app.json", `clientId "${app.clientId}" must start with a letter and use only letters, digits, _ and - (up to 64)`);
+    if (app.copyAccessFrom !== undefined && (typeof app.copyAccessFrom !== "string" || !app.copyAccessFrom.trim())) error("app.json", "copyAccessFrom must be a profile id or the name of a profile no app holds (e.g. Admin)");
+    if (app.copyAccessFrom !== undefined && !state.auth?.data?.$error && (state.auth?.data?.signupProfile ?? DEFAULT_PROFILE).toLowerCase() === DEFAULT_PROFILE.toLowerCase()) warn("app.json", "copyAccessFrom: new users sign up with the default profile and get that access too; set a restricted signup profile in auth.json unless the app is for the account's admins only");
   }
   const root = app?.name ? `app.${app.name}` : null;
 
@@ -1229,7 +1231,8 @@ function plan(state) {
   const app = items.find((i) => i.kind === "app");
   if (app?.state === "new") {
     const clientId = state.app.clientId ? { clientId: state.app.clientId } : {};
-    calls.push({ tool: "init_app", record: ["app", appName], args: { appName, appTitle: state.app.title, appDescription: state.app.description, ...clientId } });
+    const copyAccessFrom = state.app.copyAccessFrom ? { copyAccessFrom: state.app.copyAccessFrom } : {};
+    calls.push({ tool: "init_app", record: ["app", appName], args: { appName, appTitle: state.app.title, appDescription: state.app.description, ...clientId, ...copyAccessFrom } });
   }
   const pending = (kind) => items.filter((i) => i.kind === kind && i.state !== "applied");
   for (const item of profileOrder(pending("profile"), state)) {

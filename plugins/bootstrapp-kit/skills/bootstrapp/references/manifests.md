@@ -27,6 +27,13 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
   it should differ from `name` (client ids are unique across the platform,
   so the same app in another account needs its own). Letters, digits, `_`
   and `-`. Only used when the app is created.
+- `copyAccessFrom` (optional) → `init_app.copyAccessFrom`: a profile (id,
+  or the name of a profile no app holds, such as a new account's `Admin`)
+  whose access to the account's classes the app's default profile starts
+  with, trimmed to yours. For an app that needs platform classes (`User`,
+  `ObjectType`, `Form`, ...). Only used when the app is created. New users
+  get the default profile until `auth.json` sets another `signupProfile`,
+  so `check` warns until it names a restricted one.
 - `title` → `init_app.appTitle` (shown on the login consent screen).
 - `description` → `init_app.appDescription`. A real paragraph.
 - `client` is optional and only used by the `bootstrapp-client` skill.

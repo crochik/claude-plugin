@@ -149,6 +149,22 @@ one call in the wrapper with a streaming fetch on the operation's path
 (`EventSource` can't POST or send the token) and parse each `data:` line
 as an `LlmChatStreamEvent`.
 
+## Designer API
+
+For a client that edits the account's design (an admin tool, not an
+end-user app), add `@plugin.designer` to the app (`add_plugin`): it has no
+script functions, it puts the designer's operations (the API service's
+`/api/v2/` routes, tags `ObjectTypeDesigner`, `FlowBuilder`, `FormDesigner`
+and `ObjectType`) in `generated/openapi.yaml` for every profile the app has
+then. After adding a profile call `add_plugin` for `designer` again, then
+regenerate the spec and the client. Their bodies and responses are the
+platform's own classes (`Form`, `DataFormActionRequest`,
+`DataFormActionResponse`, `ObjectTypeDraft`, `FieldTemplate`, ...). Most are
+forms: a GET returns the `Form` to render, the POST takes the form's action
+and values (`Action`, `Parameters`) and returns a `DataFormActionResponse`
+whose `nextUrl` says what to show next. Only an admin user of the account
+can call them; drafts still need Apply to change a class.
+
 ## Named views
 
 A query the app runs again and again (open orders, my tasks) is a **named

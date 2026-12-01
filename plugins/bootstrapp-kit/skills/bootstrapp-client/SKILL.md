@@ -80,7 +80,10 @@ were never applied won't be in it.
     reference lookups, tags, top values, the generic data view, and the
     account's own platform operations): `get_platform_operations`, then
     `replace_profile_platform_operations` with the ones the profile needs.
-  Regenerate the spec and the client after either.
+  Regenerate the spec and the client after either. The API's
+  `Generate/Profile/{id}` follows the same rules, so a client that used it
+  keeps the same spec only after both plugins are added and every listed
+  platform operation is assigned.
 - Every class is named after its full name, so the app's `app.todo.Task`
   is `app-todo-Task` (`AppTodoTask` in the client) and `otg.User` is
   `OtgUser`. A client generated before this change renames its classes

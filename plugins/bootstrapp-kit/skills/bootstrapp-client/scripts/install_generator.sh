@@ -26,7 +26,7 @@
 
 set -euo pipefail
 
-DEFAULT_URL="https://downloads.bootstrapp.cloud/openapi-gen/openapi-gen-latest-{platform}.tar.gz"
+DEFAULT_URL="https://crochik.github.io/custom-openapi-client-generator/latest-release/openapi-gen-{platform}.tar.gz"
 
 log() { printf '[install_generator] %s\n' "$*" >&2; }
 die() { log "error: $*"; exit 1; }

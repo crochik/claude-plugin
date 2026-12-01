@@ -12,7 +12,7 @@ is subject to the same license as the plugin (see [LICENSE](LICENSE)):
 - **Helper scripts** are plain Node 18+ with no dependencies:
   - `skills/bootstrapp/scripts/bootstrapp-state.mjs status|check|plan|record`
   - `skills/bootstrapp-apiscript/scripts/check-apiscript.mjs <files>`
-  - `skills/bootstrapp-client/scripts/install_generator.sh <version> <url>`
+  - `skills/bootstrapp-client/scripts/install_generator.sh [--update] [url]`
     and `generate_api.sh <spec> <outdir> <build>` (bash: install and run the
     BootstrApp client generator, `openapi-gen`)
 - **MCP server**: configure an HTTP (streamable) MCP server named

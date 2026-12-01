@@ -30,18 +30,16 @@ were never applied won't be in it.
      (`src/lib/bootstrapp.ts`, `lib/bootstrapp/client.dart`).
 3. **Generate** with the BootstrApp generator, `openapi-gen` (a
    self-contained executable, no .NET needed):
-   - **Get it.** Skip this when `openapi-gen` is on `PATH`, or the version
-     pinned in `client.generator.version` is already installed
-     (`~/.local/share/openapi-gen/<version>/openapi-gen/openapi-gen`).
-     Otherwise call `get_client_generator` (with `version` when
-     `app.json` pins one; `platform` for the machine: `linux-x64` is the
-     default, `linux-arm64` or `osx-arm64` on those), then
-     `bash <this skill's folder>/scripts/install_generator.sh <version> "<url>"`.
-     The url is presigned and expires in 10 minutes: use it at once, don't
-     print it or save it; call the tool again if it expired. Never put the
-     generator in the repository. Write the version to
-     `client.generator.version` so regeneration uses the same one; move to
-     a newer one only when the user asks.
+   - **Get it.** Skip this when `openapi-gen` is on `PATH` or already
+     installed. Otherwise run
+     `bash <this skill's folder>/scripts/install_generator.sh`: it
+     downloads the package from its public url for this machine
+     (linux-x64, linux-arm64 or osx-arm64), unpacks it under
+     `~/.local/share/openapi-gen/<version>/` and prints the executable's
+     path. `--update` gets the newest one; `OPENAPI_GEN_URL` (or a url
+     argument) points it at another archive. Never put the generator in the
+     repository. Write the installed version (the folder name) to
+     `client.generator.version`, for the record.
    - **Run it.**
      `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
      (first argument must be absolute; add `--namespace <ns>` or
@@ -50,9 +48,9 @@ were never applied won't be in it.
      `typescript-dts` (types only), `dart`, `flutter` (Dart + Riverpod),
      `csharp`; or a build file of the repository. Set
      `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
-   - If `get_client_generator` has no package for the platform, or the tool
-     isn't listed (no developer access), fall back to a standard OpenAPI
-     generator for the language. Ask before adding the dependency, and
+   - If there is no package for the platform or the download fails (a
+     cloud session's network policy may block the host), fall back to a
+     standard OpenAPI generator for the language. Ask before adding the dependency, and
      record the exact command in `app.json` as `client.command` so
      regeneration is one step.
 4. **Wrap.** Create or update the wrapper module: base URL from env, access

@@ -45,7 +45,7 @@ home="${OPENAPI_GEN_HOME:-$HOME/.local/share/openapi-gen}"
 generator="${OPENAPI_GEN:-}"
 if [ -z "$generator" ] && [ -n "${OPENAPI_GEN_VERSION:-}" ]; then
     generator="$home/$OPENAPI_GEN_VERSION/openapi-gen/openapi-gen"
-    [ -x "$generator" ] || die "openapi-gen $OPENAPI_GEN_VERSION is not installed (get_client_generator, then install_generator.sh)"
+    [ -x "$generator" ] || die "openapi-gen $OPENAPI_GEN_VERSION is not installed (install_generator.sh)"
 fi
 if [ -z "$generator" ] && command -v openapi-gen >/dev/null 2>&1; then
     generator="$(command -v openapi-gen)"
@@ -55,7 +55,7 @@ if [ -z "$generator" ] && [ -d "$home" ]; then
     [ -n "$newest" ] && [ -x "$home/$newest/openapi-gen/openapi-gen" ] && generator="$home/$newest/openapi-gen/openapi-gen"
 fi
 [ -n "$generator" ] && [ -x "$generator" ] \
-    || die "openapi-gen not found: call the bootstrapp MCP tool get_client_generator, then install_generator.sh <version> <url>"
+    || die "openapi-gen not found: run install_generator.sh first"
 
 mkdir -p "$output_dir"
 

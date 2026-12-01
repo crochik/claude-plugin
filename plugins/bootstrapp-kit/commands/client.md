@@ -13,7 +13,7 @@ Use the `bootstrapp-client` skill. Arguments: `$ARGUMENTS`
 2. Follow the skill: download the spec to
    `bootstrapp/generated/openapi.yaml`, settle `client` settings in
    `app.json`, generate into the dedicated output folder (the BootstrApp
-   generator, `openapi-gen`: downloaded with `get_client_generator` and
+   generator, `openapi-gen`: installed with
    `${CLAUDE_PLUGIN_ROOT}/skills/bootstrapp-client/scripts/install_generator.sh`,
    run with `${CLAUDE_PLUGIN_ROOT}/skills/bootstrapp-client/scripts/generate_api.sh`;
    a standard generator the user agrees to only when there is no package

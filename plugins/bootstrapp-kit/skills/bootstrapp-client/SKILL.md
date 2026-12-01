@@ -72,9 +72,11 @@ were never applied won't be in it.
   `ReferenceValue`; generic operations for forms, action menus, reference
   lookups, tags and data views; the account's stored platform operations).
   Use them only when the app renders server-driven forms or views; a
-  hand-built UI needs just the class operations. Classes of other
-  namespaces are named after their full name (`otg.User` is `otg-User`, so
-  `OtgUser` in the client); the app's own keep their short name.
+  hand-built UI needs just the class operations. Every class is named
+  after its full name, so the app's `app.todo.Task` is `app-todo-Task`
+  (`AppTodoTask` in the client) and `otg.User` is `OtgUser`. A client
+  generated before this change renames its classes when regenerated: fix
+  the wrapper's imports, not the generated code.
 - Per top-level class: filter, create, update, delete, recent and data
   view operations. Filter
   takes `{ conditions: [{ field, operator, value? }], fields: [...] }`,

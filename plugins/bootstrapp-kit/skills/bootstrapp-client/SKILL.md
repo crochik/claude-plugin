@@ -28,13 +28,33 @@ were never applied won't be in it.
      every regeneration targets the same path.
    - `wrapper`: the hand-written module the rest of the app imports
      (`src/lib/bootstrapp.ts`, `lib/bootstrapp/client.dart`).
-3. **Generate.** In order of preference:
-   - The BootstrApp generator, when `bootstrapp-gen-<language>` is on `PATH`:
-     `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <language>`
-     (first argument must be absolute).
-   - Otherwise a standard OpenAPI generator for the language. Ask before
-     adding the dependency, and record the exact command in `app.json` as
-     `client.command` so regeneration is one step.
+3. **Generate** with the BootstrApp generator, `openapi-gen` (a
+   self-contained executable, no .NET needed):
+   - **Get it.** Skip this when `openapi-gen` is on `PATH`, or the version
+     pinned in `client.generator.version` is already installed
+     (`~/.local/share/openapi-gen/<version>/openapi-gen/openapi-gen`).
+     Otherwise call `get_client_generator` (with `version` when
+     `app.json` pins one; `platform` for the machine: `linux-x64` is the
+     default, `linux-arm64` or `osx-arm64` on those), then
+     `bash <this skill's folder>/scripts/install_generator.sh <version> "<url>"`.
+     The url is presigned and expires in 10 minutes: use it at once, don't
+     print it or save it; call the tool again if it expired. Never put the
+     generator in the repository. Write the version to
+     `client.generator.version` so regeneration uses the same one; move to
+     a newer one only when the user asks.
+   - **Run it.**
+     `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
+     (first argument must be absolute; add `--namespace <ns>` or
+     `--client-name <name>` to override the build's). `<build>` is
+     `client.generator.build`, by default the language: `typescript`,
+     `typescript-dts` (types only), `dart`, `flutter` (Dart + Riverpod),
+     `csharp`; or a build file of the repository. Set
+     `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
+   - If `get_client_generator` has no package for the platform, or the tool
+     isn't listed (no developer access), fall back to a standard OpenAPI
+     generator for the language. Ask before adding the dependency, and
+     record the exact command in `app.json` as `client.command` so
+     regeneration is one step.
 4. **Wrap.** Create or update the wrapper module: base URL from env, access
    token injection, error mapping, and a few typed helpers the app needs.
    App code imports only the wrapper. Never edit, move, or reformat files in

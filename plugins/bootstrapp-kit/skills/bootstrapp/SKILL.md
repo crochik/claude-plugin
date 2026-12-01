@@ -131,7 +131,7 @@ behavior: the server's `bootstrapp://reference/tools.md` resource.
 | `set_class_full_text_search` | Turn a class's `#text` search on or off without sending the class again. |
 | `get_namespaces`, `get_object_classes` | List what exists (names only). |
 | `generate_platform_definitions` | URL of the `.d.ts` describing every function a script may call. |
-| `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile of the app than the default. |
+| `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile than the default (the app's, or any of the account's by id or unique name). |
 | `get_platform_operations`, `replace_profile_platform_operations` | The platform operations (generic forms, user action form/run/menu, lookups, tags, data view, the account's own) a profile opts into for its generated spec; none by default. |
 | `add_oidc_client_redirect` | Allow a login redirect URL. |
 | `get_profiles`, `add_profile`, `replace_profile`, `remove_profile` | Profiles (roles). |

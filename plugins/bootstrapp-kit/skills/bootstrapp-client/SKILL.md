@@ -18,7 +18,10 @@ were never applied won't be in it.
    non-empty and starts with `openapi:`. The spec covers what the app's
    default profile can reach; for a client used by one kind of user only,
    pass `profileId` (that profile's id or name) to build it from that
-   profile's grants instead.
+   profile's grants instead. For an app registered over an existing client
+   (its profiles aren't assigned to that client, so `get_profiles` may list
+   only the default), any profile of the account works, by id or by a name
+   only one profile has.
 2. **Settings.** Read `client` in `bootstrapp/app.json`; if missing, pick
    defaults from the app's stack and write them back:
    - `language`: `typescript` for web/Node, `flutter` for Dart, otherwise the

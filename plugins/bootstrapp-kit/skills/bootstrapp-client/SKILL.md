@@ -33,9 +33,9 @@ were never applied won't be in it.
    - **Get it.** Skip this when `openapi-gen` is on `PATH` or already
      installed. Otherwise run
      `bash <this skill's folder>/scripts/install_generator.sh`: it
-     downloads the package from its public url
-     (`https://crochik.github.io/custom-openapi-client-generator/latest-release/`)
-     for this machine
+     downloads the latest package from the BootstrApp MCP host
+     (`https://kit.bootstrapp.cloud/ClientGenerator/`, no sign-in) for this
+     machine
      (linux-x64, linux-arm64 or osx-arm64), unpacks it under
      `~/.local/share/openapi-gen/<version>/` and prints the executable's
      path. `--update` gets the newest one; `OPENAPI_GEN_URL` (or a url
@@ -51,8 +51,8 @@ were never applied won't be in it.
      `csharp`; or a build file of the repository. Set
      `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
    - If there is no package for the platform or the download fails (a
-     cloud session's network policy must allow `crochik.github.io`), fall
-     back to a
+     cloud session's network policy must allow `kit.bootstrapp.cloud`, as
+     for the spec), fall back to a
      standard OpenAPI generator for the language. Ask before adding the dependency, and
      record the exact command in `app.json` as `client.command` so
      regeneration is one step.

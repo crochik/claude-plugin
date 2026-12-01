@@ -14,8 +14,9 @@
 # Arguments:
 #   --update  Download again even when a version is already installed.
 #   url       The archive to install. Default: $OPENAPI_GEN_URL, else the
-#             BootstrApp download url below. `{platform}` in it is replaced
-#             with this machine's (linux-x64, linux-arm64, osx-arm64).
+#             BootstrApp MCP host url below, which streams the generator's
+#             latest release. `{platform}` in it is replaced with this
+#             machine's (linux-x64, linux-arm64, osx-arm64).
 #
 # Settings:
 #   OPENAPI_GEN_URL   the archive url (see above)
@@ -26,7 +27,7 @@
 
 set -euo pipefail
 
-DEFAULT_URL="https://crochik.github.io/custom-openapi-client-generator/latest-release/openapi-gen-{platform}.tar.gz"
+DEFAULT_URL="https://kit.bootstrapp.cloud/ClientGenerator/openapi-gen-{platform}.tar.gz"
 
 log() { printf '[install_generator] %s\n' "$*" >&2; }
 die() { log "error: $*"; exit 1; }

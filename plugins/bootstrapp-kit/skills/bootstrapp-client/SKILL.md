@@ -66,19 +66,26 @@ were never applied won't be in it.
 
 ## What the API looks like
 
-- The spec is the same document the platform's own apps are generated
-  from: besides the app's classes it has the platform part every app gets
-  (UI models such as `Form`, `Field`, `MenuItem`, `DataView`,
-  `ReferenceValue`; generic operations for forms, action menus, reference
-  lookups, tags and data views; the account's stored platform operations).
-  Use them only when the app renders server-driven forms or views; a
-  hand-built UI needs just the class operations. Every class is named
-  after its full name, so the app's `app.todo.Task` is `app-todo-Task`
-  (`AppTodoTask` in the client) and `otg.User` is `OtgUser`. A client
-  generated before this change renames its classes when regenerated: fix
-  the wrapper's imports, not the generated code.
-- Per top-level class: filter, create, update, delete, recent and data
-  view operations. Filter
+- The spec has the app's classes with filter, create, update and delete,
+  plus the actions; every platform model an operation uses (`Form`,
+  `DataFormActionRequest`/`Response`, `Menu`, `ReferenceValue`, ...) comes
+  with it. The rest is opt in per profile, only for a client that needs it
+  (one that renders server-driven forms or views; a hand-built UI needs
+  none of it):
+  - class forms: `add_plugin` `forms`; each class's recent and data view
+    operations: `add_plugin` `dataviews`. Their optional `profiles`
+    setting (profile names or ids, comma separated) limits them to some
+    profiles.
+  - platform operations (forms and user actions by name, action menus,
+    reference lookups, tags, top values, the generic data view, and the
+    account's own platform operations): `get_platform_operations`, then
+    `replace_profile_platform_operations` with the ones the profile needs.
+  Regenerate the spec and the client after either.
+- Every class is named after its full name, so the app's `app.todo.Task`
+  is `app-todo-Task` (`AppTodoTask` in the client) and `otg.User` is
+  `OtgUser`. A client generated before this change renames its classes
+  when regenerated: fix the wrapper's imports, not the generated code.
+- Per top-level class: filter, create, update and delete operations. Filter
   takes `{ conditions: [{ field, operator, value? }], fields: [...] }`,
   ANDed, on indexed fields; for an either/or a condition can be a group,
   `{ operator: "Or" | "And", conditions: [...] }` (nestable, no `#text` or

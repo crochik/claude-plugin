@@ -66,7 +66,17 @@ were never applied won't be in it.
 
 ## What the API looks like
 
-- Per top-level class: filter, create, update, delete operations. Filter
+- The spec is the same document the platform's own apps are generated
+  from: besides the app's classes it has the platform part every app gets
+  (UI models such as `Form`, `Field`, `MenuItem`, `DataView`,
+  `ReferenceValue`; generic operations for forms, action menus, reference
+  lookups, tags and data views; the account's stored platform operations).
+  Use them only when the app renders server-driven forms or views; a
+  hand-built UI needs just the class operations. Classes of other
+  namespaces are named after their full name (`otg.User` is `otg-User`, so
+  `OtgUser` in the client); the app's own keep their short name.
+- Per top-level class: filter, create, update, delete, recent and data
+  view operations. Filter
   takes `{ conditions: [{ field, operator, value? }], fields: [...] }`,
   ANDed, on indexed fields; for an either/or a condition can be a group,
   `{ operator: "Or" | "And", conditions: [...] }` (nestable, no `#text` or

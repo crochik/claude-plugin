@@ -28,13 +28,34 @@ were never applied won't be in it.
      every regeneration targets the same path.
    - `wrapper`: the hand-written module the rest of the app imports
      (`src/lib/bootstrapp.ts`, `lib/bootstrapp/client.dart`).
-3. **Generate.** In order of preference:
-   - The BootstrApp generator, when `bootstrapp-gen-<language>` is on `PATH`:
-     `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <language>`
-     (first argument must be absolute).
-   - Otherwise a standard OpenAPI generator for the language. Ask before
-     adding the dependency, and record the exact command in `app.json` as
-     `client.command` so regeneration is one step.
+3. **Generate** with the BootstrApp generator, `openapi-gen` (a
+   self-contained executable, no .NET needed):
+   - **Get it.** Skip this when `openapi-gen` is on `PATH` or already
+     installed. Otherwise run
+     `bash <this skill's folder>/scripts/install_generator.sh`: it
+     downloads the latest package from the BootstrApp MCP host
+     (`https://kit.bootstrapp.cloud/ClientGenerator/`, no sign-in) for this
+     machine
+     (linux-x64, linux-arm64 or osx-arm64), unpacks it under
+     `~/.local/share/openapi-gen/<version>/` and prints the executable's
+     path. `--update` gets the newest one; `OPENAPI_GEN_URL` (or a url
+     argument) points it at another archive. Never put the generator in the
+     repository. Write the installed version (the folder name) to
+     `client.generator.version`, for the record.
+   - **Run it.**
+     `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
+     (first argument must be absolute; add `--namespace <ns>` or
+     `--client-name <name>` to override the build's). `<build>` is
+     `client.generator.build`, by default the language: `typescript`,
+     `typescript-dts` (types only), `dart`, `flutter` (Dart + Riverpod),
+     `csharp`; or a build file of the repository. Set
+     `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
+   - If there is no package for the platform or the download fails (a
+     cloud session's network policy must allow `kit.bootstrapp.cloud`, as
+     for the spec), fall back to a
+     standard OpenAPI generator for the language. Ask before adding the dependency, and
+     record the exact command in `app.json` as `client.command` so
+     regeneration is one step.
 4. **Wrap.** Create or update the wrapper module: base URL from env, access
    token injection, error mapping, and a few typed helpers the app needs.
    App code imports only the wrapper. Never edit, move, or reformat files in

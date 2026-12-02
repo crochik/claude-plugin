@@ -109,6 +109,19 @@ the server's own; your harness may prefix them (for example
 `mcp__bootstrapp__add_object_class`). Full argument reference and observed
 behavior: the server's `bootstrapp://reference/tools.md` resource.
 
+**Finding tools.** Your tool list may hold only the server's core tools
+(when the server URL ends in `?tools=core` or `?tools=<toolsets>`). If a
+tool named here isn't in your list, look it up with `tool_search`
+(`select:<name>`, or `toolset:<name>` to see a group), then call it directly
+if your client added it, otherwise through `call_tool` (`name` +
+`arguments`; `call_read_tool` for read-only tools). Same access checks and
+results either way. Toolsets: `data` (records and actions as the user),
+`classes` (classes, drafts, validation), `actions` (actions, shared and class
+event scripts, network policies), `access` (profiles, class/action access,
+claims, sign-in), `users`, `files`, `integrations` (integrations, plugins,
+webhooks, GitHub), `flows`, `apps` (`init_app`, spec/`.d.ts` generation,
+publish/deploy, assistants, form themes).
+
 | Tool | Use |
 |---|---|
 | `init_app` | Create the app (once), before any other call for it. Provisions the OIDC client named after the app. If `applied.json` has no `app` entry, call it (with `app.json`'s name, title, description) and record it before the first other backend call. |

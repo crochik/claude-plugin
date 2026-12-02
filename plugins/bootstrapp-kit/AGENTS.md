@@ -23,6 +23,13 @@ is subject to the same license as the plugin (see [LICENSE](LICENSE)):
   server as `bootstrapp://reference/<file>` resources, and its
   `instructions` point any client at them, so the harness needs MCP
   resource support (or the agent will only see the tools).
+  The server has about 140 tools. Harnesses that load tools on demand
+  (Claude Code, Cursor 2.3+, VS Code, OpenAI models with tool search) can
+  use the URL as is. For one that sends every tool definition on every turn
+  (many chat apps, smaller or local models), append `?tools=core`: the list
+  shrinks to about 25 core tools plus `tool_search` and `call_tool`, which
+  reach every other tool. `?tools=access,files` gives the core plus those
+  groups.
 
 Claude Code specifics you can ignore elsewhere: `commands/` (slash command
 shortcuts that load the skills), `agents/` (optional subagents for

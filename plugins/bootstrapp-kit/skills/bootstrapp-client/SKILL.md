@@ -22,6 +22,27 @@ were never applied won't be in it.
    (its profiles aren't assigned to that client, so `get_profiles` may list
    only the default), any profile of the account works, by id or by a name
    only one profile has.
+
+   Pass `requiredFields` too, from `client.requiredFields` in `app.json`.
+   It decides what the spec's response models mark as required:
+   - `outputRequired` (the default): the required fields the spec's profile
+     can read. Only right for a client that this one profile uses.
+   - `inputOnly`: required fields only in what the client sends (create
+     bodies, `X--input` models, action forms). Response models list none
+     except a readable discriminator, and a class the profile can't read is
+     split into `X--input` (requests) and `X` (responses). Use it when
+     several profiles sign in through the app's client (it has one client
+     id), since a filter returns only the fields the caller can read, and a
+     strict client (`dart`, `flutter`, C# with nullable reference types)
+     would otherwise fail to read a response without one of them.
+   When `client.requiredFields` isn't set, choose `inputOnly` if the app has
+   more than one profile that users sign in with, else `outputRequired`, and
+   write the choice back. The result's `requiredFields` (also in the spec as
+   `info.x-bootstrapp-required-fields`) says which one was used; keep the
+   same one on every regeneration, because switching renames or splits
+   models and changes which properties are optional, so the wrapper and call
+   sites may need fixes. The API's `GET /openapi/v1/Generate/Profile/{id}`
+   takes the same value as `?requiredFields=`.
 2. **Settings.** Read `client` in `bootstrapp/app.json`; if missing, pick
    defaults from the app's stack and write them back:
    - `language`: `typescript` for web/Node, `flutter` for Dart, otherwise the
@@ -53,6 +74,11 @@ were never applied won't be in it.
      `typescript-dts` (types only), `dart`, `flutter` (Dart + Riverpod),
      `csharp`; or a build file of the repository. Set
      `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
+   - Dart builds check required keys when reading JSON (`fromJson` throws
+     on a missing one). A repository build file can set
+     `strictRequiredKeys: false` to accept responses that leave a required
+     property out (a nullable one reads as null), but prefer an `inputOnly`
+     spec, which fixes it for every language.
    - If there is no package for the platform or the download fails (a
      cloud session's network policy must allow `kit.bootstrapp.cloud`, as
      for the spec), fall back to a

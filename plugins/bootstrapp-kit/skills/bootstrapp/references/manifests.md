@@ -16,7 +16,8 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
     "language": "typescript",
     "outputDir": "src/generated/bootstrapp",
     "wrapper": "src/lib/bootstrapp.ts",
-    "generator": { "version": "v4", "build": "typescript" }
+    "generator": { "version": "v4", "build": "typescript" },
+    "requiredFields": "outputRequired"
   }
 }
 ```
@@ -40,7 +41,9 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
 - `client` is optional and only used by the `bootstrapp-client` skill.
   `client.generator` names the BootstrApp generator's build and the
   version it was generated with; `client.command` replaces it
-  when the app uses a standard generator instead.
+  when the app uses a standard generator instead. `client.requiredFields`
+  (`outputRequired` or `inputOnly`) is passed to `generate_openapi_spec`
+  on every regeneration, so the models keep the same shape.
 
 ## `classes/<fullObjectType>.json`
 

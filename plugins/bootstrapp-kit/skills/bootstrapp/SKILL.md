@@ -173,8 +173,9 @@ only the object data tools show up, tell the user to ask for developer
 access and sign in again, rather than working around it.
 
 Without any `mcp_role` the MCP is **read-only**: only read-only tools are
-listed, so `create_object`, `update_object`, `run_object_action` and the
-form submit are hidden and refused, whatever the user's profile allows. An
+listed, so `create_object`, `update_object` and `run_object_action` are
+hidden and refused, whatever the user's profile allows (the record forms
+ignore the role and only follow the user's data access). An
 `mcp_role` of `readwrite` opens them without the app tools; `developer`
 opens both.
 

@@ -331,4 +331,7 @@ profile's access without signing in as someone else. Users without
 developer access can list and run the actions their profile was granted
 with `list_object_actions` / `run_object_action`; through the MCP server
 that is the profile they were given for it (their `MCP` profile), not their
-app profile.
+app profile. Running actions and writing records through MCP also needs an
+`mcp_role` of `readwrite` (or `developer`): without one the MCP is
+read-only for that user, whatever their profile grants, so a read-only MCP
+user needs no per-class changes.

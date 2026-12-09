@@ -1144,7 +1144,11 @@ function diff(state) {
     if (data.$error || !data.actionName) continue;
     const prev = ledger.actions[data.actionName];
     const h = hashJson(actionArgs(data));
-    items.push({ kind: "action", name: data.actionName, hash: h, state: !prev ? "new" : prev.hash === h ? "applied" : "changed" });
+    items.push({ kind: "action", name: data.actionName, hash: h, fullObjectType: data.fullObjectType, state: !prev ? "new" : prev.hash === h ? "applied" : "changed" });
+  }
+  // an action whose manifest was deleted is removed from the app (remove_action: no profile can run it; register_action brings it back)
+  for (const [name, prev] of Object.entries(ledger.actions)) {
+    if (!state.actions.some((a) => !a.data.$error && a.data.actionName === name)) items.push({ kind: "action", name, fullObjectType: prev.fullObjectType, state: "removed" });
   }
   for (const script of state.scripts) {
     const prev = ledger.scripts[script.name];
@@ -1277,6 +1281,13 @@ function plan(state) {
   }
   const registered = new Set();
   for (const item of items.filter((i) => i.kind === "action")) {
+    if (item.state === "removed") {
+      // ledgers written before the class was recorded with the action don't know it
+      const fullObjectType = item.fullObjectType ?? "<the action's class: get_actions on the app's classes>";
+      const note = `${item.fullObjectType ? "" : "applied.json doesn't record its class; find it first. "}Removing it also drops its script and action access from applied.json`;
+      calls.push({ tool: "remove_action", record: ["action", item.name], note, args: { fullObjectType, actionName: item.name } });
+      continue;
+    }
     const { data } = state.actions.find((a) => a.data.actionName === item.name);
     if (item.state === "new" || item.state === "changed") {
       calls.push({ tool: item.state === "new" ? "register_action" : "replace_action", record: ["action", item.name], args: actionArgs(data) });
@@ -1448,7 +1459,15 @@ function record(state, kind, names) {
     const item = items.find((i) => i.kind === kind && i.name === name);
     if (!item) fail(`no local ${kind} named ${name}`);
     if (kind === "auth") ledger.auth = { hash: item.hash, appliedAt: now };
-    else if (item.state === "removed") delete ledger[KINDS[kind]][name];
+    else if (item.state === "removed") {
+      delete ledger[KINDS[kind]][name];
+      // a removed action's script and access go with it (register_action brings it back with no grants but the default profile's)
+      if (kind === "action") {
+        delete ledger.scripts[name];
+        delete ledger.actionAccess[name];
+      }
+    }
+    else if (kind === "action") ledger.actions[name] = { hash: item.hash, fullObjectType: item.fullObjectType, appliedAt: now };
     else if (kind === "access") ledger.access[name] = { hash: item.hash, classHash: ledger.classes[classOf(state, name.slice(name.indexOf("/") + 1))]?.hash, appliedAt: now };
     else if (kind === "network-policy") {
       // the id can change: a change to an active policy is saved as a new one

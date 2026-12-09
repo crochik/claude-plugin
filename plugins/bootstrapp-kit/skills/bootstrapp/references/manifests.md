@@ -39,7 +39,8 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
 - `title` → `init_app.appTitle` (shown on the login consent screen).
 - `description` → `init_app.appDescription`. A real paragraph.
 - `client` is optional and only used by the `bootstrapp-client` skill.
-  `client.generator` names the BootstrApp generator's build and the
+  `client.generator` names the BootstrApp generator's build (a stock
+  build or the path of a build file in the repository) and the
   version it was generated with; `client.command` replaces it
   when the app uses a standard generator instead. `client.requiredFields`
   (`outputRequired` or `inputOnly`) is passed to `generate_openapi_spec`

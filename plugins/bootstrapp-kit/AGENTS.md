@@ -13,7 +13,7 @@ is subject to the same license as the plugin (see [LICENSE](LICENSE)):
   - `skills/bootstrapp/scripts/bootstrapp-state.mjs status|check|plan|record`
   - `skills/bootstrapp-apiscript/scripts/check-apiscript.mjs <files>`
   - `skills/bootstrapp-client/scripts/install_generator.sh [--update] [url]`
-    and `generate_api.sh <spec> <outdir> <build>` (bash: install and run the
+    and `generate_api.sh [--clean] <spec> <outdir> <build>` (bash: install and run the
     BootstrApp client generator, `openapi-gen`, from
     `https://kit.bootstrapp.cloud/ClientGenerator/openapi-gen-<platform>.tar.gz`)
 - **MCP server**: configure an HTTP (streamable) MCP server named

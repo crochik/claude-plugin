@@ -14,7 +14,8 @@ is subject to the same license as the plugin (see [LICENSE](LICENSE)):
   - `skills/bootstrapp-apiscript/scripts/check-apiscript.mjs <files>`
   - `skills/bootstrapp-client/scripts/install_generator.sh [--update] [url]`
     and `generate_api.sh <spec> <outdir> <build>` (bash: install and run the
-    BootstrApp client generator, `openapi-gen`)
+    BootstrApp client generator, `openapi-gen`, from
+    `https://kit.bootstrapp.cloud/ClientGenerator/openapi-gen-<platform>.tar.gz`)
 - **MCP server**: configure an HTTP (streamable) MCP server named
   `bootstrapp` pointing at the URL in [.mcp.json](.mcp.json). It uses OAuth;
   the harness must support the MCP authorization flow. The platform

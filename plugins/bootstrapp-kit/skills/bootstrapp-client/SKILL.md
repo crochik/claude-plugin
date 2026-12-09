@@ -79,13 +79,20 @@ were never applied won't be in it.
      answer a GET with 405, which says nothing about the download, and a
      `HEAD` of the archive answers 405 too, so check it with a GET.
    - **Run it.**
-     `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
-     (first argument must be absolute; add `--namespace <ns>` or
-     `--client-name <name>` to override the build's). `<build>` is
+     `bash <this skill's folder>/scripts/generate_api.sh --clean "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
+     (spec path must be absolute; add `--namespace <ns>` or
+     `--client-name <name>` to override the build's). `--clean` empties
+     `outputDir` first so files for removed classes or actions don't
+     linger; it is safe because that folder holds only generated code (the
+     script refuses a repository root). `<build>` is
      `client.generator.build`, by default the language: `typescript`,
      `typescript-dts` (types only), `dart`, `flutter` (Dart + Riverpod),
-     `csharp`; or a build file of the repository. Set
+     `csharp`, `pi` (the stock builds are the `build-*.yaml` files next to
+     the installed executable); or the path of a build file of the
+     repository (see "Custom builds and templates"). Set
      `OPENAPI_GEN_VERSION=<version>` when several versions are installed.
+     To preview, generate into a temporary folder and look at a file or
+     two before writing to `outputDir`.
    - Dart builds check required keys when reading JSON (`fromJson` throws
      on a missing one). A repository build file can set
      `strictRequiredKeys: false` to accept responses that leave a required
@@ -104,6 +111,48 @@ were never applied won't be in it.
    drop-in replacement.
 5. **Compile.** Run the project's type check or build and fix the wrapper or
    call sites, not the generated code.
+
+## Regenerating
+
+After classes, actions, access or plugins change: steps 1 and 3 again,
+with the same `client.requiredFields`, `outputDir` and
+`client.generator.build`, then step 5. The spec is saved in
+`bootstrapp/generated/openapi.yaml`, so a regeneration without backend
+changes (a newer generator, an edited template) only needs step 3. To pick
+up a newer generator, `install_generator.sh --update`, then update
+`client.generator.version`. Review the diff in git and commit the spec
+and the generated code together; nothing opens a pull request for you.
+
+## Custom builds and templates
+
+Everything the generator does is driven by a build YAML and the templates
+and language files it names, so a client can be changed without touching
+the generator:
+
+- **Options.** Copy the stock `build-<name>.yaml` from the installed
+  package (`~/.local/share/openapi-gen/<version>/openapi-gen/`) into the
+  repository (e.g. `bootstrapp/client/build-app.yaml`), edit it, and set
+  `client.generator.build` to that path. Options worth knowing:
+  `includeTags` / `excludeTags` (lists of tags as the spec spells them, to
+  narrow a big API), `readOperations` / `writeOperations` (`*`/`?`
+  patterns on operationId, method name, path or `METHOD /path`: a POST
+  search that should be a Riverpod read provider, a GET that is a
+  mutation), `generateInlineModels`, `steps` (which files are made, from
+  which template, to which path).
+- **Templates.** `templatePath` and the `languages/` folder are resolved
+  from the build file's folder. A local templates folder replaces the stock
+  one as a whole (no per-file fallback): copy the package's
+  `templates/<set>/` folder (the set is the build's `templateLanguage`,
+  else its `language`) next to the build file, keep `templatePath:
+  templates`, and edit only the `.hbs` files you need. A `languages/`
+  folder next to it also replaces the stock one as a whole, so copy every
+  `language-*.yaml` the build uses before changing naming or type
+  mappings; leave it out to keep the stock ones.
+- Commit the build file and its folder; every regeneration uses them. A
+  templates folder shared by several repositories is a git submodule or a
+  copy: the script reads local files only. Newer generator versions may
+  change the stock templates, so compare against the new package after
+  `--update`.
 
 ## What the API looks like
 

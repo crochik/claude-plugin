@@ -6,14 +6,20 @@
 # client generator (`openapi-gen`, installed with install_generator.sh).
 #
 # Usage:
-#   generate_api.sh <absolute_path_to_openapi_spec> <output_directory> <build> [openapi-gen options...]
+#   generate_api.sh [--clean] <absolute_path_to_openapi_spec> <output_directory> <build> [openapi-gen options...]
 #
 # Arguments:
+#   --clean  Empty the output directory first, so files the generator no
+#            longer makes (a removed class or action) don't linger. Only for
+#            a directory that holds nothing but generated code; refused when
+#            it is a repository root or holds a .git folder.
 #   $1  Absolute path to the OpenAPI spec file (.json or .yaml).
 #   $2  Directory where generated client files will be written. Created
 #       if it does not exist. Existing contents may be overwritten.
-#   $3  A built-in build (typescript, typescript-dts, dart, flutter,
-#       csharp, ...) or the path of a build-*.yaml file.
+#   $3  A stock build (typescript, typescript-dts, dart, flutter, csharp,
+#       pi; the build-*.yaml files next to the installed executable) or the
+#       path of a build YAML file of your own. Its templatePath and
+#       languages are resolved from that file's folder.
 #   ... Passed on to openapi-gen (e.g. --namespace <ns> --client-name <name>).
 #
 # Settings:
@@ -27,7 +33,10 @@ set -euo pipefail
 log() { printf '[generate_api] %s\n' "$*" >&2; }
 die() { log "error: $*"; exit 1; }
 
-[ "$#" -ge 3 ] || die "usage: $0 <absolute_path_to_openapi_spec> <output_directory> <build> [openapi-gen options...]"
+clean=false
+if [ "${1:-}" = "--clean" ]; then clean=true; shift; fi
+
+[ "$#" -ge 3 ] || die "usage: $0 [--clean] <absolute_path_to_openapi_spec> <output_directory> <build> [openapi-gen options...]"
 
 spec_path="$1"
 output_dir="$2"
@@ -56,6 +65,21 @@ if [ -z "$generator" ] && [ -d "$home" ]; then
 fi
 [ -n "$generator" ] && [ -x "$generator" ] \
     || die "openapi-gen not found: run install_generator.sh first"
+
+if [ "$clean" = true ] && [ -d "$output_dir" ]; then
+    resolved="$(cd "$output_dir" && pwd -P)"
+    case "$resolved" in
+        /|"$HOME"|"$(pwd -P)") die "--clean refused for $resolved" ;;
+    esac
+    [ ! -e "$resolved/.git" ] || die "--clean refused: $resolved holds .git"
+    if command -v git >/dev/null 2>&1 \
+        && top="$(git -C "$resolved" rev-parse --show-toplevel 2>/dev/null)" \
+        && [ "$(cd "$top" && pwd -P)" = "$resolved" ]; then
+        die "--clean refused: $resolved is a repository root"
+    fi
+    log "clean:     emptying $resolved"
+    find "$resolved" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+fi
 
 mkdir -p "$output_dir"
 

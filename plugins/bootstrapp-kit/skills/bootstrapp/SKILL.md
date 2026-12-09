@@ -130,6 +130,7 @@ publish/deploy, assistants, form themes).
 | `add_class_draft`, `replace_class_draft`, `get_class_drafts`, `remove_class_draft` | Classes outside `app.<app_name>` (a namespace several apps share, another app's class, a `system.*` class, one no app owns or with no namespace): propose a new class or a change as a draft (same arguments as `add_object_class`, `appName` optional: leave it out for a class no app uses yet, so only you get access, plus optional `collectionName`/`databaseName` to pick where its records are kept; no inline objects; a top-level class without a base always gets `_id` with initial value `{{new UUID}}`; a draft may join a discriminated base, e.g. a platform `IntegrationConfiguration` class picked by `IntegrationId`, or start a base's discriminator with its first class's `discriminatorField`, including `_t` (the type field the base needn't declare; values are what the records store, e.g. the C# model's name, not necessarily the class name), and the base may be your own pending draft, applied first; a draft can't make an existing class a discriminated one). Nothing changes until the user applies the draft in the BootstrApp designer, signed in as themselves; list your pending drafts (`includeDefinition: true` adds each draft's class as `get_object_class`' stored view, to check before Apply), or discard one. |
 | `register_action` | Register one action. Refuses a name the class already has. |
 | `replace_action` | Change a registered action's input/output classes, scope, summary, description. |
+| `remove_action` | Take an action away from the app: no profile can see or run it any more, and it leaves `get_actions`, the spec and the client. Nothing is deleted (id and script stay); `register_action` with the same name brings it back. |
 | `get_actions` | List a class's actions (input/output, scope, whether it has a script). |
 | `replace_action_script` | Validate a script on the server, then store it and wire it to run, with the caller's access, `elevated` (as the account) or as an app `profile`. Rejects an invalid script with line/column errors. Safe to repeat. (`update_action_script` is the older name for the same call.) |
 | `get_action_script` | Read the script stored on an action (to pull one written elsewhere into `scripts/<actionName>.ts`). |
@@ -249,6 +250,11 @@ lists the replace call for it:
   its classes changed, run `validate_action_scripts` to find the callers
   it broke.
 - **Action changed** → `replace_action`. It keeps the action's id and script.
+- **Action manifest deleted** → `remove_action`. The action is taken away
+  from every profile, not deleted; `record` drops its script and action
+  access from `applied.json`. Delete `scripts/<actionName>.ts` and
+  `access/actions/<actionName>.json` with it. Older ledgers don't record the
+  action's class, so `plan` asks for it.
 - **Class changed** → `replace_object_class`. Records already stored are not
   migrated: a removed property stays in old documents, and a new required
   property is missing from them until they are updated. Tell the user what
@@ -256,8 +262,9 @@ lists the replace call for it:
   records, and never switch a class between `TopLevel` and `Embedded` (the
   server refuses; add a new class instead).
 
-There are no delete tools for classes or actions. Renaming a class or
-action means adding the new one and leaving the old one in place.
+There are no delete tools for classes. Renaming a class means adding the new
+one and leaving the old one in place; renaming an action means registering
+the new one and `remove_action` on the old one.
 
 Known platform gaps and behaviors worth knowing before you rely on something:
 the server's `platform-notes.md` resource.

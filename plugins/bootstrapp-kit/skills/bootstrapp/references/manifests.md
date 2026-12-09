@@ -207,7 +207,9 @@ the caller's profile) or an app profile's (`"runAsProfile"`, sent as
 profile; `check` warns when neither is set and fails on both. Optional
 `timeoutSeconds` (1 to 600, or `0` for no limit; default 60) is sent with
 the script too: how long it may run when the action runs. Changing any of
-them re-pushes the script, not the action.
+them re-pushes the script, not the action. Deleting the manifest takes the
+action away with `remove_action` (no profile can run it; nothing is
+deleted); `applied.json` records each action's `fullObjectType` for that.
 
 ## `scripts/<actionName>.ts`
 

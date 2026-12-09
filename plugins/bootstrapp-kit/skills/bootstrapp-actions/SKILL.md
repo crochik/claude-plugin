@@ -153,5 +153,7 @@ request/response, not a stored document.
   script runs, then through the generated client (see the server's
   `platform-notes.md`, "Actions", about script wiring).
 - Scope, payload classes, summary and description can change later with
-  `replace_action`. The name can't: a renamed action is a new action, and the
-  old one stays.
+  `replace_action`. The name can't: a renamed action is a new action; take
+  the old one away with `remove_action` (delete its manifest, script and
+  action access files, and `plan` lists the call). Nothing is deleted on the
+  server: `register_action` with the old name brings it back.

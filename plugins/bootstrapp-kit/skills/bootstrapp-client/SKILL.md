@@ -66,6 +66,18 @@ were never applied won't be in it.
      argument) points it at another archive. Never put the generator in the
      repository. Write the installed version (the folder name) to
      `client.generator.version`, for the record.
+     Without the script (a session that has the skill's text but not its
+     folder), download it yourself: a plain `GET` of
+     `https://kit.bootstrapp.cloud/ClientGenerator/openapi-gen-<platform>.tar.gz`
+     (`<platform>`: `linux-x64`, `linux-arm64` or `osx-arm64`), e.g.
+     `curl -fsSL -o /tmp/openapi-gen.tar.gz <url>`, then
+     `tar -xzf` it into `~/.local/share/openapi-gen/<version>/` (the archive
+     holds `openapi-gen/openapi-gen` and `openapi-gen/VERSION`) and
+     `chmod +x` the executable. It is the same host as the MCP server, so a
+     cloud session that reaches the MCP server reaches it too. Only that
+     path serves the archive: other paths on the host (`/client`, `/`)
+     answer a GET with 405, which says nothing about the download, and a
+     `HEAD` of the archive answers 405 too, so check it with a GET.
    - **Run it.**
      `bash <this skill's folder>/scripts/generate_api.sh "$(pwd)/bootstrapp/generated/openapi.yaml" <outputDir> <build>`
      (first argument must be absolute; add `--namespace <ns>` or

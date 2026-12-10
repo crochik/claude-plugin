@@ -143,7 +143,7 @@ publish/deploy, assistants, form themes).
 | `invoke_action` | Run an action's stored script now, as the owner (real writes), optionally with a profile's access (`profileName`) or another time limit (`timeoutSeconds`, default 60, at most 600; 3600 when the client supports MCP tasks). From such a client a run longer than a few seconds comes back as a task the client polls; `run_object_action`, `publish_app` and `deploy_app` do the same. |
 | `get_object_class` | Read one class in full: type, base, indexed fields, foreign keys (with `criteria`), and its API schemas (read/create/update plus dependencies). `view: "stored"` returns the class document as saved instead (own fields with their stored types, relations with criteria, unique indexes, collection, initial flow/status), with no profile; a class no app owns (`o365.*`, `system.*`, ...) is always read that way when `appName` is left out. |
 | `set_class_full_text_search` | Turn a class's `#text` search on or off without sending the class again. |
-| `get_namespaces`, `get_object_classes` | List what exists (names only). |
+| `get_namespaces`, `get_object_classes` | List what exists (names only, paged). |
 | `generate_platform_definitions` | URL of the `.d.ts` describing every function a script may call. |
 | `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile than the default (the app's, or any of the account's by id or unique name); `requiredFields` `outputRequired` (default) or `inputOnly` (response models list no required fields, for a client several profiles share). |
 | `get_platform_operations`, `replace_profile_platform_operations` | The platform operations (generic forms, user action form/run/menu, lookups, tags, data view, the account's own) a profile opts into for its generated spec; none by default. |
@@ -163,6 +163,13 @@ publish/deploy, assistants, form themes).
 | `open_object_form` | Show the user the platform's own add, edit or view form for a record (their profile's fields and layout), prefilled with `values`; the user saves it and you are told the outcome. A view form also offers Edit (when the user may edit the record), the record's actions that have a form, and related records, each opened in place; you are told when the user switches forms. Only for clients that show interactive pages (MCP Apps); otherwise use `create_object` / `update_object`. See "Forms" in `tools.md`. |
 | `open_action_form` | Show the user an action's own form (an action `list_object_actions` returns with input fields), on a record (`id`) or, for a Class action, on the type; the user runs it from the form and you are told the outcome. Only for MCP Apps clients; otherwise use `run_object_action`. See "Forms" in `tools.md`. |
 | `list_object_actions`, `run_object_action` | List and run the actions the signed-in user's profile was granted (`replace_action_access`), through the class flow as the API runs them, with the user's own access (elevated / run-as actions keep theirs). Runs are real. For the app's users; while building, test scripts with `invoke_action`. See "Running actions" in `tools.md`. |
+
+List tools return one small page at a time (`limit` default 20,
+`filter_objects` 10, at most 100; `skip`): read `total` and, while the
+result has `nextSkip`, call again with `skip: nextSkip` before concluding
+something doesn't exist. Prefer their filters (`search`, `profileName`,
+`prefix`, `namespace`, ...) to reading every page. See "Paged list tools" in
+`tools.md`.
 
 Only the app's owner can call the tools that take an app (or a class or
 action of it); see the `bootstrapp-access` skill for the access tools.

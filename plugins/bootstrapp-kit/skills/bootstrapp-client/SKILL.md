@@ -260,6 +260,46 @@ registering the device token after sign-in, refreshing it, unregistering
 it on sign-out, and handling foreground, background, tapped and silent
 messages. The scripts that register and send are in `bootstrapp-apiscript`.
 
+## Address autocomplete
+
+For address fields (`format: "address"` in the class, see
+`bootstrapp-object-types`), the app suggests street addresses as the user
+types and fills the sibling fields from the pick. Set up:
+
+1. **Key.** The account's Google Maps Platform key with the Places API
+   (New) enabled: `add_integration` with provider `googlemaps`, then
+   `set_account_integration` with no `apiKey`, and the developer types the
+   key in the designer (`integration.googlemaps.Connection`). Never ask for
+   it in chat; the key never reaches the client.
+2. **Plugin.** `add_plugin` `google.places` (`plugins/google.places.json`,
+   no settings). It puts `GetAddressPredictions` and `GetGooglePlace` (tag
+   `AppAddress`) in `generated/openapi.yaml` for every profile the app has
+   then; `pending` lists the missing key. After adding a profile call
+   `add_plugin` again. Regenerate the spec and the client.
+
+In the client:
+
+- Make a session token (a UUID) when the user starts typing in the field
+  and pass it to every `GetAddressPredictions(search, center, sessionToken)`
+  and to the `GetGooglePlace(id, sessionToken)` of the pick, then start a
+  new one: Google bills the suggestions and the pick as one session.
+  Debounce (about 300 ms) and wait for 3 characters.
+- `center` is `"longitude,latitude"`: the device's position when the user
+  allows it (geolocator in Flutter, `navigator.geolocation` on the web);
+  leave it out otherwise and the server biases to the user's
+  organization's `Location`.
+- Show each prediction's `mainText` with `secondaryText` under it. On a
+  pick, set the field to the street line (`streetNumber` + `street`) and
+  the siblings to `city`, `state`, `country`, `postalCode` (long names,
+  e.g. "California") and the location field to `coordinates` (a GeoJSON
+  point, `[longitude, latitude]`). Siblings are the fields named `city`,
+  `state`, `country`, `postalCode` and `location` (ignoring case) next to
+  the field (the same embedded object), or the ones its `x-address` names
+  (in the class manifest). Keep what the
+  user typed when they don't pick: the field is free text.
+- A failure is a 400 with the reason (no key, Google's error): show it
+  under the field and let the user type the address.
+
 ## LLM chats
 
 When the app added `@plugin.llm`, `generated/openapi.yaml` has the chat

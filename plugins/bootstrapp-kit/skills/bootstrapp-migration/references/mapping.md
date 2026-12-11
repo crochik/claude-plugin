@@ -13,6 +13,7 @@ Only the rows where BootstrApp differs from a straight type mapping:
 | `decimal(p,s)` money | integer minor units, or string decimal |
 | `bigint` | `number` or string: `integer` is 32-bit |
 | `timestamp` / `date` | `string` with `format: date-time` / `date` |
+| phone / postal code column | `string` with `format: phone` / `postal-code` |
 | `json` / `jsonb` | an embedded class when the shape is known; avoid untyped blobs |
 | blob / file | uploaded through `@system.files`; the class keeps the file id as a string |
 | `created_at`/`updated_at` set by DB | a class event script, the action script, or the client |

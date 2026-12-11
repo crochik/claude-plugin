@@ -117,7 +117,10 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
   string. `integer` is 32-bit
   signed whatever `maximum` says; larger values (ARGB colors, byte counts)
   go in a string. Dates as strings with
-  `format: date` or `date-time`. Enums as `enum` on a string. No
+  `format: date` or `date-time`. Phone numbers and postal codes as
+  strings with `format: phone` / `postal-code` (platform formats: they
+  make phone and postal code fields, which record forms mask as typed;
+  `email` and `uri` work the same way). Enums as `enum` on a string. No
   `byte`/`binary`: files go to storage through `@system.files` (see the
   `bootstrapp-apiscript` skill) and the class keeps the file id in a
   string field (`receiptFileId`).

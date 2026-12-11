@@ -121,6 +121,19 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
   `byte`/`binary`: files go to storage through `@system.files` (see the
   `bootstrapp-apiscript` skill) and the class keeps the file id in a
   string field (`receiptFileId`).
+- **Addresses.** A street address the user picks from suggestions is a
+  string with `format: "address"` (`address`). Picking one fills it with
+  the street line and its siblings `city`, `state`, `country`, `postalCode`
+  (long names, e.g. "California"), plus the coordinates into a location
+  field when the class has one (only the designer can add one today); the
+  record forms match those names ignoring case. Name
+  other siblings with `x-address` (`{ "city": "town", "location": "" }`;
+  `check` validates it). Keep the siblings plain strings next to it: in the
+  class itself, or in an embedded `Address` class reused for billing and
+  shipping. Suite or unit is a plain string (`address2`). The lookup uses
+  the account's `googlemaps` key (`bootstrapp-client`, "Address
+  autocomplete"); see "Address fields" in the server's
+  `schema-conventions.md`.
 - **Users** are platform objects. Store `ownerId`, `assigneeId`, … as uuid
   strings. Never define `User`, `Organization` or `Group`. Access is set per profile and
   enforced by the platform (`bootstrapp-access` skill); don't add ACL fields.

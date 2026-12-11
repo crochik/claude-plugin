@@ -273,7 +273,7 @@ types and fills the sibling fields from the pick. Set up:
    it in chat; the key never reaches the client.
 2. **Plugin.** `add_plugin` `google.places` (`plugins/google.places.json`,
    no settings). It puts `GetAddressPredictions` and `GetGooglePlace` (tag
-   `AppPlaces`) in `generated/openapi.yaml` for every profile the app has
+   `AppAddress`) in `generated/openapi.yaml` for every profile the app has
    then; `pending` lists the missing key. After adding a profile call
    `add_plugin` again. Regenerate the spec and the client.
 

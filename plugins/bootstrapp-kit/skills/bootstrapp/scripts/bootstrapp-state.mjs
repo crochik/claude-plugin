@@ -1105,12 +1105,26 @@ function classDependencies(cls) {
   return deps;
 }
 
+const ADDRESS_PARTS = ["city", "state", "country", "postalCode", "location", "county"];
+
 function checkSchemaNode(node, path, where, error, warn, isRoot = false) {
   if (!node || typeof node !== "object") return;
   // A $ref points at another manifest; its docs and shape are checked there. title/description next to it label the field.
   if (node.$ref) return;
   if ((node.anyOf?.length ?? 0) > 1 || (node.oneOf?.length ?? 0) > 1) error(where, `${path}: anyOf/oneOf with several branches is not supported`);
   if (["byte", "binary"].includes(node.format)) error(where, `${path}: format ${node.format} is not supported`);
+  // address fields: x-address names the siblings a picked address fills (server: AddressSchema)
+  if (node["x-address"] !== undefined) {
+    const x = node["x-address"];
+    if (node.format !== "address" || node.type !== "string") error(where, `${path}: x-address only goes on a string with format address`);
+    if (!x || typeof x !== "object" || Array.isArray(x)) error(where, `${path}: x-address must be an object of field names`);
+    else {
+      for (const [key, value] of Object.entries(x)) {
+        if (!ADDRESS_PARTS.includes(key)) error(where, `${path}: x-address.${key} is not one of ${ADDRESS_PARTS.join(", ")}`);
+        else if (typeof value !== "string") error(where, `${path}: x-address.${key} must be a field name ("" fills nothing)`);
+      }
+    }
+  }
   // Root and properties feed the OpenAPI surface directly, so missing docs there are errors.
   const documented = isRoot || path.split(".").at(-2) === "properties";
   if (!node.title) (documented ? error : warn)(where, `${path}: title is required`);

@@ -276,7 +276,9 @@ in the network policy. An account's own plugins only use the account's
 own providers.
 
 Code plugins today: `sample` (an example with no side effects),
-`o365.email`, `google.push`, `llm` (below) and `github`
+`o365.email`, `google.push`, `llm` (below), `google.places` (no script
+functions: it only puts address autocomplete in the app's spec, see
+`bootstrapp-client`) and `github`
 (GitHub REST API with a token from the account's `github` integration,
 always that provider, so it has no settings;
 rule book, "@plugin.github"). With nobody connected, `github` calls go

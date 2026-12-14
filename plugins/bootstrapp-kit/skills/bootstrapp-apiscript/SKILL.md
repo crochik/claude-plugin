@@ -95,7 +95,14 @@ The mistakes that matter most (the rule book has the rest):
   `str.matchAll`, `str.replaceRegex`, `str.splitRegex`), each match capped
   at 100 ms. The list is in `api-script.md`, "Strings and property names".
 - No `try`/`catch`, no `async`/`await`, `++`, `===`, `?.` or template
-  literals.
+  literals. `switch` (with fallthrough), `for…of`, `break` and `continue`
+  work as in TypeScript.
+- Numbers are floating point in scripts (`0.1 + 0.2` is
+  `0.30000000000000004`), though `number` fields store decimals, and there
+  is no `Math`: keep money in whole cents. See `api-script.md`, "Numbers".
+- Dates are ISO 8601 strings; `@system.date` adds, compares, diffs,
+  formats and converts them (`date.addDays(d, 7)`, `date.isBefore(a, b)`).
+  See `api-script.md`, "Dates".
 
 ## Where scripts live
 

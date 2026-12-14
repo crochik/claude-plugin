@@ -97,9 +97,12 @@ The mistakes that matter most (the rule book has the rest):
 - No `try`/`catch`, no `async`/`await`, `++`, `===`, `?.` or template
   literals. `switch` (with fallthrough), `for…of`, `break` and `continue`
   work as in TypeScript.
-- Numbers are floating point in scripts (`0.1 + 0.2` is
-  `0.30000000000000004`), though `number` fields store decimals, and there
-  is no `Math`: keep money in whole cents. See `api-script.md`, "Numbers".
+- Numbers are decimals in scripts, like `number` fields (`0.1 + 0.2` is
+  exactly `0.3`). `@system.math` rounds and totals them
+  (`import * as math from "@system.math";`, then `math.round(x, 2)` (ties
+  away from zero), `math.floor(x, 2)`, `math.toFixed(x, 2)`, `math.sum(xs)`,
+  `math.split(total, 3)`, `math.min(a, b)`, …). There is no global `Math`.
+  See `api-script.md`, "Numbers".
 - Dates are ISO 8601 strings; `@system.date` adds, compares, diffs,
   formats and converts them (`date.addDays(d, 7)`, `date.isBefore(a, b)`).
   See `api-script.md`, "Dates".

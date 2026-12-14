@@ -33,7 +33,7 @@ as unverified.
 
 - Only the published grammar subset (see `api-script.md`). Arrow functions
   and the array callback methods (`map`, `filter`, `find`, `reduce`, …) are
-  fine. No async/await, try/catch, switch, for…of, template literals, `new`, `?.`,
+  fine. No async/await, try/catch, for…in, template literals, `new`, `?.`,
   `===`, `++`, `+=`.
 - Import each namespace you use; bare type names resolve only through
   imports.

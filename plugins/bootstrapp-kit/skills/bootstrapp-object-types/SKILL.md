@@ -113,8 +113,10 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
   reuses fields: each child has its own collection and the base's list
   never includes them. Use it for classes that share a shape but are never
   read together.
-- **Types.** Money as integer minor units (`amountCents`) or a decimal
-  string. `integer` is 32-bit
+- **Types.** Money as whole minor units (`amountCents`). `number` fields
+  store decimals, but script arithmetic is floating point (`api-script.md`,
+  "Numbers"), so keep amounts in cents and only divide for display; past
+  about 21 million in cents use `number` holding whole cents. `integer` is 32-bit
   signed whatever `maximum` says; larger values (ARGB colors, byte counts)
   go in a string. Dates as strings with
   `format: date` or `date-time`. Phone numbers and postal codes as

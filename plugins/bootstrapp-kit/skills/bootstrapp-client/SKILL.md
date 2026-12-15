@@ -205,7 +205,7 @@ the generator:
   The rest: the server's `platform-notes.md`, "Filtering and reading data".
 - Sort parameters: use them only if the generated signature has them.
 - Discriminated classes (variants with `discriminatorValue`, see
-  `bootstrapp-object-types`): list and filter
+  `bootstrapp-classes`): list and filter
   through the base to show all variants together, and switch on the
   discriminator field to render each row. Read one record by id through
   the base or its variant. Create and update through the variant's
@@ -263,7 +263,7 @@ messages. The scripts that register and send are in `bootstrapp-apiscript`.
 ## Address autocomplete
 
 For address fields (`format: "address"` in the class, see
-`bootstrapp-object-types`), the app suggests street addresses as the user
+`bootstrapp-classes`), the app suggests street addresses as the user
 types and fills the sibling fields from the pick. Set up:
 
 1. **Key.** The account's Google Maps Platform key with the Places API

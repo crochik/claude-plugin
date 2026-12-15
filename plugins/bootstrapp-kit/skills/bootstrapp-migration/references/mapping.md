@@ -4,7 +4,7 @@
 
 Only the rows where BootstrApp differs from a straight type mapping:
 
-| Source | ObjectType property |
+| Source | Class property |
 |---|---|
 | `id` int/serial | `_id` uuid (new) + `legacyId` integer, indexed, during migration |
 | `uuid` primary key | `_id` uuid; keep the same values on import if the platform accepts them, otherwise `legacyId` |

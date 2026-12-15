@@ -1,6 +1,6 @@
 ---
 name: bootstrapp-migration-analyst
-description: Read-only analysis of an existing codebase that is moving its backend to BootstrApp. Inventories data models, endpoints, business logic, auth and client data access, maps each to ObjectTypes, generated endpoints or actions, and drafts bootstrapp/MIGRATION.md. Use for any non-trivial existing app before modeling, so the main conversation keeps only the findings.
+description: Read-only analysis of an existing codebase that is moving its backend to BootstrApp. Inventories data models, endpoints, business logic, auth and client data access, maps each to classes, generated endpoints or actions, and drafts bootstrapp/MIGRATION.md. Use for any non-trivial existing app before modeling, so the main conversation keeps only the findings.
 tools: Read, Glob, Grep, Write
 ---
 
@@ -15,7 +15,7 @@ passes the folder; otherwise find them with Glob, e.g.
 `**/bootstrapp-kit/skills/bootstrapp-migration/SKILL.md`):
 
 - `skills/bootstrapp-migration/SKILL.md` and its `references/mapping.md`
-- `skills/bootstrapp-object-types/SKILL.md` (modeling rules)
+- `skills/bootstrapp-classes/SKILL.md` (modeling rules)
 - `skills/bootstrapp-actions/SKILL.md` (what needs an action)
 
 ## What to do

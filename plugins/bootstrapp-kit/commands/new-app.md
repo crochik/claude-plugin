@@ -29,7 +29,7 @@ only before steps that can't be undone (`init_app`, registrations).
    description that should wait. Agree on it before modeling.
 4. **Identity.** Create `bootstrapp/` and `app.json` as `/bootstrapp-kit:init`
    describes, in the current repository (or a new folder the user names).
-5. **Model.** Design the classes for the slice (`bootstrapp-object-types`).
+5. **Model.** Design the classes for the slice (`bootstrapp-classes`).
    Present the model in a few lines and adjust it with the user.
 6. **Actions and scripts.** Only for work the client can't do with CRUD and
    filter calls (`bootstrapp-actions`). Write each script against

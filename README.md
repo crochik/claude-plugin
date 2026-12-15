@@ -6,7 +6,7 @@ Proprietary: use requires a license and written authorization; see [License](#li
 
 | Plugin | What it does |
 |---|---|
-| [bootstrapp-kit](./plugins/bootstrapp-kit/) | For developers: model ObjectTypes, define actions, write ApiScripts, set access, generate a typed client and scaffold a UI, for new apps (`/bootstrapp-kit:new-app`) and for existing apps moving their backend to BootstrApp. Its skills also work in other agent harnesses. |
+| [bootstrapp-kit](./plugins/bootstrapp-kit/) | For developers: model classes, define actions, write ApiScripts, set access, generate a typed client and scaffold a UI, for new apps (`/bootstrapp-kit:new-app`) and for existing apps moving their backend to BootstrApp. Its skills also work in other agent harnesses. |
 
 ## Install
 

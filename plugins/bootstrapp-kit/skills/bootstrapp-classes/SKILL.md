@@ -1,14 +1,14 @@
 ---
-name: bootstrapp-object-types
-description: Design BootstrApp ObjectTypes (classes) - the JSON Schemas that are both the MongoDB document and the API model - including top-level vs embedded, references, inheritance, indexed fields and naming. Use when creating, reviewing or changing the data model of a BootstrApp app, or when translating an existing app's models (SQL tables, ORM models, Mongoose schemas, TS types) into ObjectTypes.
+name: bootstrapp-classes
+description: Design BootstrApp classes - the JSON Schemas that are both the MongoDB document and the API model - including top-level vs embedded, references, inheritance, indexed fields and naming. Use when creating, reviewing or changing the data model of a BootstrApp app, or when translating an existing app's models (SQL tables, ORM models, Mongoose schemas, TS types) into classes. Users may call classes "object types" or "ObjectTypes"; they are the same thing.
 license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use requires agreement to its license terms and its prior written authorization; see LICENSE.
 ---
 
-# Designing ObjectTypes
+# Designing classes
 
-An ObjectType is one JSON Schema that BootstrApp uses three ways at once:
+A class is one JSON Schema that BootstrApp uses three ways at once:
 
-1. **Storage**: a top-level ObjectType is a MongoDB collection; each object is
+1. **Storage**: a top-level class is a MongoDB collection; each object is
    one document shaped exactly like the schema.
 2. **API**: the platform generates create / update / delete / filter
    endpoints for every top-level class, and the OpenAPI spec (and therefore

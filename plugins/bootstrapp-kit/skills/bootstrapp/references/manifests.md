@@ -178,7 +178,7 @@ variants),
 `indexedFields` (required; `[]` for embedded), `foreignKeys` (optional;
 every property holding ids, with `dictionaryPart` for a dictionary, and
 `relationName` on a string one to name its relation, and optional
-`criteria` limiting the records it can pick, see `bootstrapp-object-types`),
+`criteria` limiting the records it can pick, see `bootstrapp-classes`),
 `schema`, `isFullTextSearchable` (optional, default `true`).
 
 ## `actions/<actionName>.json`

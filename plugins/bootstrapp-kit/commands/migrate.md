@@ -16,6 +16,6 @@ Use the `bootstrapp-migration` skill. Focus: `$ARGUMENTS`
    describes, drafting the description from the codebase.
 4. Present the mapping summary, the first slice, and the open decisions with
    your recommended defaults. Then, unless the user redirects, model the
-   first slice (`bootstrapp-object-types`, `bootstrapp-actions`,
+   first slice (`bootstrapp-classes`, `bootstrapp-actions`,
    `bootstrapp-apiscript`) as manifests. Registering on the backend and
    importing data wait for the user's go-ahead.

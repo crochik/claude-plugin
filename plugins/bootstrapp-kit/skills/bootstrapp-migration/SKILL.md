@@ -1,6 +1,6 @@
 ---
 name: bootstrapp-migration
-description: Move an existing application's backend onto BootstrApp - inventory its data models, endpoints, business logic and auth, map them to ObjectTypes, generated CRUD/filter endpoints, actions and ApiScripts, and plan an incremental cutover. Use when the user has an existing codebase (any stack) and wants to adopt BootstrApp for part or all of its backend.
+description: Move an existing application's backend onto BootstrApp - inventory its data models, endpoints, business logic and auth, map them to classes, generated CRUD/filter endpoints, actions and ApiScripts, and plan an incremental cutover. Use when the user has an existing codebase (any stack) and wants to adopt BootstrApp for part or all of its backend.
 license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use requires agreement to its license terms and its prior written authorization; see LICENSE.
 ---
 
@@ -26,7 +26,7 @@ Produce a mapping table per area:
 
 | Existing | BootstrApp | Notes |
 |---|---|---|
-| table/model | top-level or embedded ObjectType | per the `bootstrapp-object-types` rules |
+| table/model | top-level or embedded class | per the `bootstrapp-classes` rules |
 | plain CRUD/list endpoint | generated create/update/delete/filter | check filters only need indexed fields, AND-only |
 | endpoint with logic, multi-write, or aggregate | action + ApiScript | per `bootstrapp-actions`; port the logic per `bootstrapp-apiscript` |
 | service function or helper shared by several endpoints | a shared script the action scripts call | per `bootstrapp-apiscript`; an action only if clients call it too or it needs more access than its callers |
@@ -69,7 +69,7 @@ data) waits for their go-ahead.
 
 ## 4. Execute slice by slice
 
-For each slice: write the class manifests (`bootstrapp-object-types`) and
+For each slice: write the class manifests (`bootstrapp-classes`) and
 action manifests and scripts (`bootstrapp-actions`, `bootstrapp-apiscript`),
 check, apply, regenerate the client (`bootstrapp-client`), switch the
 slice's data access to the wrapper, run the app's tests, and update the

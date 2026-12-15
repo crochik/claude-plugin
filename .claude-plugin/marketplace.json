@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Claude Code plugins for bootstrapp.cloud.",
-    "version": "0.38.1214"
+    "version": "0.38.1215"
   },
   "plugins": [
     {
       "name": "bootstrapp-kit",
       "source": "./plugins/bootstrapp-kit",
-      "description": "Flexible BootstrApp toolkit: skills, commands and agents to model ObjectTypes, define actions, write ApiScripts and generate typed clients, for new apps and for existing apps moving their backend to BootstrApp."
+      "description": "Flexible BootstrApp toolkit: skills, commands and agents to model classes, define actions, write ApiScripts and generate typed clients, for new apps and for existing apps moving their backend to BootstrApp."
     }
   ]
 }

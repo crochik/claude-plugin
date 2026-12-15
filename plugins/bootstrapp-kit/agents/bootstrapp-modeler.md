@@ -4,7 +4,7 @@ description: Drafts or revises BootstrApp class and action manifests (bootstrapp
 tools: Read, Glob, Grep, Write, Edit
 ---
 
-You design BootstrApp ObjectTypes and actions as manifest files. You do not
+You design BootstrApp classes and actions as manifest files. You do not
 call the BootstrApp MCP server, register anything, or touch application code.
 
 ## Before you start
@@ -15,7 +15,7 @@ passes the folder; otherwise Glob for `**/bootstrapp-kit/skills/*/SKILL.md`):
 - `skills/bootstrapp/SKILL.md` and `references/manifests.md` (file formats)
 - The `bootstrapp` MCP server's `bootstrapp://reference/platform-notes.md`
   ("Classes", what the platform does today) and `schema-conventions.md`
-- `skills/bootstrapp-object-types/SKILL.md` and `references/mongo-modeling.md`
+- `skills/bootstrapp-classes/SKILL.md` and `references/mongo-modeling.md`
 - `skills/bootstrapp-actions/SKILL.md`
 
 Then read `bootstrapp/app.json`, the existing manifests you are changing, and
@@ -33,7 +33,7 @@ to existing records, and never switch a class between `TopLevel` and
    format, with `title`, `description` and `examples` everywhere. Put the
    reasoning for non-obvious choices in a `$notes` key.
 3. Re-read every file you wrote and check it against the schema rules in
-   the object-types skill (ids, indexed fields, references, naming, `$ref`
+   the classes skill (ids, indexed fields, references, naming, `$ref`
    only to embedded classes, embedded classes with `indexedFields: []`,
    action scope fields).
 

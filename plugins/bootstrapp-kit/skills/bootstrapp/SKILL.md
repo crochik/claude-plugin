@@ -1,6 +1,6 @@
 ---
 name: bootstrapp
-description: Core guide for any work on an app whose backend is (or is moving to) the BootstrApp PaaS (bootstrapp.cloud) - the mental model, the bootstrapp/ project folder, the MCP tools, and how to pick the next step from the app's current state. Load it first whenever BootstrApp, the bootstrapp MCP server, ObjectTypes, ApiScripts, or a bootstrapp/ folder comes up.
+description: Core guide for any work on an app whose backend is (or is moving to) the BootstrApp PaaS (bootstrapp.cloud) - the mental model, the bootstrapp/ project folder, the MCP tools, and how to pick the next step from the app's current state. Load it first whenever BootstrApp, the bootstrapp MCP server, classes (ObjectTypes), ApiScripts, or a bootstrapp/ folder comes up.
 license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use requires agreement to its license terms and its prior written authorization; see LICENSE.
 ---
 
@@ -11,11 +11,17 @@ kit has one skill for each:
 
 | Concern | What it is | Skill |
 |---|---|---|
-| Data + API model | **ObjectTypes** (classes): JSON Schemas stored as MongoDB collections. The same schema is the API model: the platform generates CRUD + filter endpoints from it. | `bootstrapp-object-types` |
+| Data + API model | **Classes**: JSON Schemas stored as MongoDB collections. The same schema is the API model: the platform generates CRUD + filter endpoints from it. | `bootstrapp-classes` |
 | Operations | **Actions**: named server operations on a class, each with a typed input class and output class. | `bootstrapp-actions` |
 | Logic | **ApiScripts**: the body of an action, in a small TypeScript dialect, calling only the functions the platform exposes for the app's classes. Code several scripts reuse is a **shared script** they call as a function. A **class event script** runs after an object of a class is created or updated. | `bootstrapp-apiscript` |
 | Access | **Profiles** (roles), what each may do on every class, field, relation and action, which records it sees and may change or delete (constraints), and how users sign in. | `bootstrapp-access` |
 | Client | A strongly typed client generated from the OpenAPI spec the MCP server produces. | `bootstrapp-client` |
+
+Call them **classes** when talking to the user. The platform stores each one as
+an `ObjectType` record, which is why tool arguments and manifest keys keep that
+name (`fullObjectType`, `baseObjectType`, `referenceObjectType`, ...) and the
+designer says "object type"; use those names only where a tool or file needs
+them.
 
 Moving an existing app onto BootstrApp has its own skill:
 `bootstrapp-migration`. A class's **flow** (steps that run on its events,
@@ -40,7 +46,7 @@ instead.
 ```
 bootstrapp/
   app.json                      app identity (+ client generation settings)
-  classes/<fullObjectType>.json one file per ObjectType = the add_object_class payload
+  classes/<fullObjectType>.json one file per class = the add_object_class payload
   actions/<actionName>.json     one file per action = the register_action payload
   scripts/<actionName>.ts       one ApiScript per action
   shared/<scriptName>.json      a shared script's replace_script arguments (description, classes, profiles)
@@ -222,7 +228,7 @@ and you can grep them when needed.
   side effects, atomic multi-write work, or computation over data the client
   should not fetch. Authorization is never the reason: the backend enforces
   access on every CRUD, filter, and action call.
-- **One model for storage and API.** Design each ObjectType as the document
+- **One model for storage and API.** Design each class as the document
   you want in MongoDB *and* the shape the client receives. No separate DTO
   layer unless an action needs a different payload.
 - **Namespaces are rooted at `app.<app_name>`.** Domain classes live directly
@@ -304,7 +310,8 @@ When the user wants local definitions pushed:
    Classes outside `app.<app_name>` show up as `add_class_draft` /
    `replace_class_draft` with `record: null` and `recordAfterApply`: they
    only propose the class. Tell the user the draft is waiting for them in
-   the BootstrApp designer (Object Type Drafts, Design, Apply). Classes
+   the BootstrApp designer (Object Type Drafts, Design, Apply; the
+   designer still says "object type" for a class). Classes
    and drafts that use a drafted class are sent too (their `note` says so)
    but can't be used until it is applied; a draft that extends a drafted
    base must be applied after it. Once

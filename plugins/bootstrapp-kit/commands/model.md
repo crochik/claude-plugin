@@ -1,11 +1,11 @@
 ---
-description: Design or change BootstrApp ObjectTypes (data + API model) for this app, as manifests under bootstrapp/classes/.
+description: Design or change BootstrApp classes (data + API model) for this app, as manifests under bootstrapp/classes/.
 argument-hint: "<what to model or change>"
 ---
 
 # /bootstrapp-kit:model
 
-Use the `bootstrapp-object-types` skill (and the `bootstrapp` skill for
+Use the `bootstrapp-classes` skill (and the `bootstrapp` skill for
 file formats). Request: `$ARGUMENTS`
 
 - No `bootstrapp/app.json` yet → do `/bootstrapp-kit:init` first, inline.

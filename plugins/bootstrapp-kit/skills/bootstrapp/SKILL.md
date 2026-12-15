@@ -1,6 +1,6 @@
 ---
 name: bootstrapp
-description: Core guide for any work on an app whose backend is (or is moving to) the BootstrApp PaaS (bootstrapp.cloud) - the mental model, the bootstrapp/ project folder, the MCP tools, and how to pick the next step from the app's current state. Load it first whenever BootstrApp, the bootstrapp MCP server, classes (ObjectTypes), ApiScripts, or a bootstrapp/ folder comes up.
+description: Core guide for any work on an app whose backend is (or is moving to) the BootstrApp PaaS (bootstrapp.cloud) - the mental model, the bootstrapp/ project folder, the MCP tools, and how to pick the next step from the app's current state. Load it first whenever BootstrApp, the bootstrapp MCP server, classes (also called object types or ObjectTypes), ApiScripts, or a bootstrapp/ folder comes up.
 license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use requires agreement to its license terms and its prior written authorization; see LICENSE.
 ---
 
@@ -21,7 +21,9 @@ Call them **classes** when talking to the user. The platform stores each one as
 an `ObjectType` record, which is why tool arguments and manifest keys keep that
 name (`fullObjectType`, `baseObjectType`, `referenceObjectType`, ...) and the
 designer says "object type"; use those names only where a tool or file needs
-them.
+them. Users who know the platform may still say "object type" or "ObjectType":
+they mean a class, so treat the words as the same thing and answer in terms of
+classes.
 
 Moving an existing app onto BootstrApp has its own skill:
 `bootstrapp-migration`. A class's **flow** (steps that run on its events,

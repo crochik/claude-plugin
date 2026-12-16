@@ -354,7 +354,7 @@ function check(state) {
 
     // a class no app owns (system.*, designer classes): register_action and the other action tools take appName
     const external = isDraftClass(root, action.fullObjectType);
-    if (external && action.appName !== app?.name) error(where, `${action.fullObjectType} is a class no app owns: set "appName": "${app?.name}" (needs your Update access to its records and a flow on the class; bootstrapp-actions skill, Classes no app owns)`);
+    if (external && action.appName !== app?.name) error(where, `${action.fullObjectType} is a class no app owns: set "appName": "${app?.name}" (needs your write access to classes (Update on ObjectType) and a flow on the class; bootstrapp-actions skill, Classes no app owns)`);
     else if (!external && action.appName !== undefined) error(where, "appName is only for a target class no app owns; leave it out for the app's own classes");
     const target = byName.get(action.fullObjectType);
     if (!target && !external) warn(where, `target ${action.fullObjectType} has no local manifest`);

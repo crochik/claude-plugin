@@ -153,8 +153,10 @@ made in the BootstrApp designer), when the user can update its records:
 - The manifest adds `"appName": "<this app>"` (the tool argument that names
   the app the action belongs to); `check` asks for it. The input and output
   classes stay in `app.<app>.actions`.
-- The server requires the developer's own Update access to the class's
-  records and a flow on the class (one is given in the designer).
+- The server requires the developer's write access to classes (Update on
+  the `ObjectType` class, as the designer does; access to the class's own
+  records doesn't count) and a flow on the class (one is given in the
+  designer).
 - `register_action` grants it to the app's default profile, which is what
   makes it the app's: the tools only see and change the actions this app
   registered there. Actions the designer made on the class stay the

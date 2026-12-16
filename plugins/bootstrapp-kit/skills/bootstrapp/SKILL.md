@@ -139,7 +139,8 @@ publish/deploy, assistants, form themes).
 | `register_action` | Register one action. Refuses a name the class already has. |
 | `replace_action` | Change a registered action's input/output classes, scope, summary, description. |
 | `remove_action` | Take an action away from the app: no profile can see or run it any more, and it leaves `get_actions`, the spec and the client. Nothing is deleted (id and script stay); `register_action` with the same name brings it back. |
-| `get_actions` | List a class's actions (input/output, scope, whether it has a script). |
+| `get_actions` | List a class's actions (input/output, scope, whether it has a script, the statuses it is limited to). |
+| `replace_action_statuses` | Limit an action to objects in some of its class's statuses (empty: every status); see `bootstrapp-actions`, "Statuses". |
 | `replace_action_script` | Validate a script on the server, then store it and wire it to run, with the caller's access, `elevated` (as the account) or as an app `profile`. Rejects an invalid script with line/column errors. Safe to repeat. (`update_action_script` is the older name for the same call.) |
 | `get_action_script` | Read the script stored on an action (to pull one written elsewhere into `scripts/<actionName>.ts`). |
 | `get_scripts`, `get_script`, `replace_script`, `update_script`, `delete_script` | The app's shared scripts (`app.<app>.scripts`): list them, read one, validate and save one (safe to repeat), change part of one, delete one (its callers then fail). |

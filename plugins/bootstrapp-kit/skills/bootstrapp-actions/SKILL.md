@@ -175,6 +175,19 @@ made in the BootstrApp designer), when the user can update its records:
 
 See "Actions on classes no app owns" in the server's `tools.md`.
 
+## Statuses
+
+An action can be limited to objects in some of its class's statuses (an
+approve action only for `Pending` tickets): `replace_action_statuses(
+fullObjectType, actionName, objectStatuses)`. Only objects in one of them
+are offered the action and can run it; an empty list makes it available in
+every status again, and `get_actions` shows `objectStatuses`. It moves the
+action's script step into those status lanes of the class's flow, so give
+the action its script first. `Class` scope actions can't be limited (they
+run without an object). Statuses are made in the designer (`get_flow` lists
+them); flows aren't recorded in `bootstrapp/`, so neither is this: the
+server is the source of truth.
+
 ## After registering
 
 - Registered actions appear in the OpenAPI spec (regenerate the client) and as

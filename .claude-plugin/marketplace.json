@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Claude Code plugins for bootstrapp.cloud.",
-    "version": "0.39.1216"
+    "version": "0.40.1216"
   },
   "plugins": [
     {

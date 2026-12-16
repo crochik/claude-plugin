@@ -157,7 +157,8 @@ publish/deploy, assistants, form themes).
 | `get_platform_operations`, `replace_profile_platform_operations` | The platform operations (generic forms, user action form/run/menu, lookups, tags, data view, the account's own) a profile opts into for its generated spec; none by default. |
 | `add_oidc_client_redirect` | Allow a login redirect URL. |
 | `get_profiles`, `add_profile`, `replace_profile`, `remove_profile` | Profiles (roles). |
-| `get_class_access`, `replace_class_access`, `remove_class_access`, `replace_action_access` | What a profile may do and see, on classes of apps you own. |
+| `get_class_access`, `replace_class_access`, `remove_class_access`, `replace_action_access` | What a profile may do and see, on classes of apps you own (or, with `GrantAccess` in its design permissions, a class no app owns). |
+| `get_class_design_access`, `replace_class_design_access` | Who may change a class (definition, actions, flow): its design permissions; see the `bootstrapp-access` skill. |
 | `replace_class_access_draft` | A profile's access to a class no app owns (`system.*` included): same arguments as `replace_class_access`, added to your class draft for it, which the user applies in the designer. |
 | `get_app_auth`, `replace_app_auth`, `add_oidc_client_origin` | Sign-in providers, sign-up, browser origins. |
 | `get_calculated_claims`, `add_calculated_claim`, `replace_calculated_claim`, `remove_calculated_claim` | Extra token claims from the user, organization and account records (`get_calculated_claims` lists the fields they can read). |

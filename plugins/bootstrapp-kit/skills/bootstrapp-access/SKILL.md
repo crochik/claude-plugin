@@ -26,10 +26,12 @@ matters, since **the server's copy wins**.
   `copyAccessFrom` in `app.json` (`init_app`), e.g. a new account's `Admin`
   profile. Sign-ups get that access too until `auth.json` points sign-up at a
   restricted profile.
-- `replace_class_access` only changes classes of apps you own. Access to a
-  class no app owns (outside `app.*`, `system.*` included) is proposed with
-  `replace_class_access_draft` (same arguments) as a class draft, which the
-  user applies in the BootstrApp designer.
+- `replace_class_access` changes classes of apps you own, and a class no
+  app owns whose design permissions give you `GrantAccess` (see "Design
+  permissions"). Otherwise access to a class no app owns (outside `app.*`,
+  `system.*` included) is proposed with `replace_class_access_draft` (same
+  arguments) as a class draft, which the user applies in the BootstrApp
+  designer.
 - Per profile and class: class permissions (`Read`, `Create`, `Update`,
   `Delete`), field permissions (a field can be hidden or read-only),
   relation permissions, **constraints**: row filters such as
@@ -241,12 +243,15 @@ server). The app that uses them holds the grant, in its own `access/`
 folder, with `"profileApp": "<this app>"` (format in
 [references/manifests.md](../bootstrapp/references/manifests.md)):
 
-- A class no app owns only gets access through a class draft: `plan` sends
+- A class no app owns gets access through a class draft: `plan` sends
   its access file as `replace_class_access_draft`, the user applies it in the
   designer, and it's recorded once `get_class_drafts` no longer lists it.
   The change is added to your pending draft for that class; a later
   `replace_class_draft` for it starts again from the stored class, so draft
-  the class first and its access after.
+  the class first and its access after. When `get_class_design_access`
+  shows `GrantAccess` in `yours`, `replace_class_access` with the same
+  arguments applies it at once instead (ask the user which they want; `plan`
+  still lists the draft call).
 
 - Grant **`Admin` first**. `generate_platform_definitions`,
   `generate_openapi_spec` and script validation include every class the
@@ -272,6 +277,32 @@ folder, with `"profileApp": "<this app>"` (format in
   `profileApp`, listing this app's profiles (`Admin` included).
 - Scripts can import the class's module. An elevated script (or a shared
   script it calls) ignores the grant and reaches every record of the class.
+
+## Design permissions
+
+Who may change a class (its definition, actions, flow) is separate from who
+may use its records: each class's design permissions, entries keyed like
+record permissions (profile, user, organization or role) and resolved the
+same way, first match on your own sign-in (usually your MCP profile).
+
+- Flags: `Class`, `GrantAccess` (change a class's record access, up to your
+  own), `GrantDesign` (change these entries, up to your own), `ActionScripts`
+  (script actions with `appName` on a class no app owns), `ClassEvents`,
+  `Elevated`, `Steps`, `All`. Today the server enforces `ActionScripts`,
+  `GrantAccess` and `GrantDesign`.
+- Every flag also needs Update on the `ObjectType` class (write access to
+  classes). Account admins get nothing special.
+- On your own apps' classes you have every flag; `add_object_class` and
+  `replace_object_class` also give your MCP sign-in's profile `All`.
+- `get_class_design_access(fullObjectType)` shows the entries and yours;
+  `replace_class_design_access(fullObjectType, permissions, grantee?, kind?)`
+  sets one (`grantee` left out = your own sign-in's profile; `permissions: []`
+  removes it). Changing who may design a class is account-wide and outside
+  the app record: confirm with the user first, and don't keep it in
+  `bootstrapp/`.
+- On existing classes the first entries are set outside the MCP server
+  (the `DesignRBAC` field of the `ObjectType` records, e.g. by a new
+  account's `Designer` profile). Class drafts never carry them.
 
 ## Users and organizations
 

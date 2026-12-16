@@ -352,9 +352,13 @@ function check(state) {
       error(where, "timeoutSeconds must be a whole number from 1 to 600, or 0 for no limit");
     }
 
+    // a class no app owns (system.*, designer classes): register_action and the other action tools take appName
+    const external = isDraftClass(root, action.fullObjectType);
+    if (external && action.appName !== app?.name) error(where, `${action.fullObjectType} is a class no app owns: set "appName": "${app?.name}" (needs your write access to classes (Update on ObjectType) and a flow on the class; bootstrapp-actions skill, Classes no app owns)`);
+    else if (!external && action.appName !== undefined) error(where, "appName is only for a target class no app owns; leave it out for the app's own classes");
     const target = byName.get(action.fullObjectType);
-    if (!target) warn(where, `target ${action.fullObjectType} has no local manifest`);
-    else if (target.type !== "TopLevel") error(where, "target must be a top-level class");
+    if (!target && !external) warn(where, `target ${action.fullObjectType} has no local manifest`);
+    else if (target && target.type !== "TopLevel") error(where, "target must be a top-level class");
 
     for (const key of ["actionInputObjectType", "actionOutputObjectType"]) {
       const io = byName.get(action[key]);
@@ -558,6 +562,10 @@ function checkShared(state, byName, error, warn) {
 function checkNetwork(state, error, warn) {
   const appName = state.app?.name;
   const local = scriptServerNames(state);
+  // the scripts of the app's actions on classes no app owns: named <fullObjectType>.<actionName>, outside app.<appName>.
+  const externalActionScripts = new Set(state.actions
+    .filter((a) => !a.data.$error && a.data.fullObjectType && isDraftClass(appName && `app.${appName}`, a.data.fullObjectType))
+    .map((a) => `${a.data.fullObjectType}.${a.data.actionName}`));
   const owner = new Map();
   for (const { file, data } of state.network) {
     const where = `network/${basename(file)}`;
@@ -579,7 +587,7 @@ function checkNetwork(state, error, warn) {
     }
     if (data.scripts !== undefined && !Array.isArray(data.scripts)) { error(where, "scripts must be a list of script names"); continue; }
     for (const script of data.scripts ?? []) {
-      if (appName && !String(script).startsWith(`app.${appName}.`)) error(where, `script ${script} isn't one of ${appName}'s (their names start with app.${appName}.)`);
+      if (appName && !String(script).startsWith(`app.${appName}.`) && !externalActionScripts.has(String(script))) error(where, `script ${script} isn't one of ${appName}'s (their names start with app.${appName}.)`);
       else if (appName && String(script).startsWith(`app.${appName}.scripts.`)) error(where, `script ${script} is a shared script: it runs under the policy of the action or class event script that calls it, so list that one instead`);
       else if (!local.has(script)) warn(where, `script ${script} has no local file; it must already exist on the server. Names: <fullObjectType>.<actionName>, <fullObjectType>#created#<name> or #updated#`);
       if (owner.has(script)) error(where, `script ${script} is also in network/${owner.get(script)}.json; a script has one network policy`);
@@ -1299,7 +1307,8 @@ function plan(state) {
       // ledgers written before the class was recorded with the action don't know it
       const fullObjectType = item.fullObjectType ?? "<the action's class: get_actions on the app's classes>";
       const note = `${item.fullObjectType ? "" : "applied.json doesn't record its class; find it first. "}Removing it also drops its script and action access from applied.json`;
-      calls.push({ tool: "remove_action", record: ["action", item.name], note, args: { fullObjectType, actionName: item.name } });
+      const external = item.fullObjectType && isDraftClass(appName && `app.${appName}`, item.fullObjectType) ? { appName } : {};
+      calls.push({ tool: "remove_action", record: ["action", item.name], note, args: { fullObjectType, actionName: item.name, ...external } });
       continue;
     }
     const { data } = state.actions.find((a) => a.data.actionName === item.name);
@@ -1339,7 +1348,7 @@ function plan(state) {
       blocked.push({ kind: "script", name: item.name, reason: "no action manifest for this script" });
       continue;
     }
-    calls.push({ tool: "replace_action_script", record: ["script", item.name], args: { fullObjectType: action.fullObjectType, actionName: item.name, actionScript: `<contents of ${join(dir, "scripts", `${item.name}.ts`)}>`, elevated: action.elevated === true, ...(action.runAsProfile ? { profile: action.runAsProfile } : {}), ...(action.timeoutSeconds !== undefined ? { timeoutSeconds: action.timeoutSeconds } : {}) } });
+    calls.push({ tool: "replace_action_script", record: ["script", item.name], args: { fullObjectType: action.fullObjectType, ...(action.appName ? { appName: action.appName } : {}), actionName: item.name, actionScript: `<contents of ${join(dir, "scripts", `${item.name}.ts`)}>`, elevated: action.elevated === true, ...(action.runAsProfile ? { profile: action.runAsProfile } : {}), ...(action.timeoutSeconds !== undefined ? { timeoutSeconds: action.timeoutSeconds } : {}) } });
   }
   // after the body classes, before the event scripts: replace_webhook makes the event class a script runs on
   for (const item of pending("webhook")) {

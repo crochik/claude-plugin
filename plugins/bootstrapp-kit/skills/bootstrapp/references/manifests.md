@@ -196,7 +196,10 @@ every property holding ids, with `dictionaryPart` for a dictionary, and
 }
 ```
 
-Maps 1:1 to `register_action`, except `elevated`, `runAsProfile` and `timeoutSeconds`. `scope` is `Instance` |
+Maps 1:1 to `register_action`, except `elevated`, `runAsProfile` and `timeoutSeconds`.
+On a target class no app owns (`system.*`, a designer class) add
+`"appName": "<this app>"`; `plan` sends it to every action tool for it (see
+"Classes no app owns" in the `bootstrapp-actions` skill). `scope` is `Instance` |
 `Bulk` | `Class`. The script is `scripts/<actionName>.ts` by convention; no
 field needed. The script's grant is sent with it to
 `replace_action_script` (see the `bootstrapp-apiscript` skill): none
@@ -461,7 +464,9 @@ Maps 1:1 to `replace_action_access`. `Admin` always runs every action;
 `profiles: []` leaves only `Admin`. Without this file a registered action's
 profile list is whatever the server has (see `get_actions`). For an action
 of a class this app doesn't own, add `"profileApp": "<this app>"` and list
-this app's profiles that run it, `Admin` included when it should.
+this app's profiles that run it, `Admin` included when it should. For this
+app's own action on a class no app owns (`appName` in its manifest), the same
+`profileApp` makes the server keep the default profile.
 
 ## `auth.json`
 

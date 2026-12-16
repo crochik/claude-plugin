@@ -103,6 +103,13 @@ The mistakes that matter most (the rule book has the rest):
   away from zero), `math.floor(x, 2)`, `math.toFixed(x, 2)`, `math.sum(xs)`,
   `math.split(total, 3)`, `math.min(a, b)`, …). There is no global `Math`.
   See `api-script.md`, "Numbers".
+- `@system.json` is JavaScript's `JSON` (`import * as json from "@system.json";`):
+  `json.stringify(x, null, 2)`, `json.parse(s)` (invalid JSON fails the run)
+  and `json.tryParse(s)` (`null` instead; there is no `try`/`catch`). There is
+  no global `JSON`. `@system.console`'s `log`/`error`/`critical` take one
+  string and go to the server log only, never to `invoke_action`'s result:
+  log an object as `console.log("order " + json.stringify(order))`. See
+  `api-script.md`, "JSON and logging".
 - Dates are ISO 8601 strings; `@system.date` adds, compares, diffs,
   formats and converts them (`date.addDays(d, 7)`, `date.isBefore(a, b)`).
   See `api-script.md`, "Dates".

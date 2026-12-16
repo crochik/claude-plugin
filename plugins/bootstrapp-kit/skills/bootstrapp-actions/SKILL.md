@@ -113,7 +113,7 @@ reads and writes map to the generated endpoints; the rest become actions.
 | Part | Rule |
 |---|---|
 | `actionName` | camelCase verb phrase for the business event: `approveExpense`, `importCustomersCsv`. Not `updateStatus`. Unique in the app. |
-| `fullObjectType` | The top-level class the action is about (the target). |
+| `fullObjectType` | The top-level class the action is about (the target). Usually one of the app's; a class no app owns takes `appName` too (see "Classes no app owns"). |
 | `scope` | `Instance` (one row: input has a required `id` uuid), `Bulk` (several rows: required `ids` uuid array, `minItems: 1`, `uniqueItems: true`), `Class` (no row: neither field). Pick the smallest that fits. Acting on "rows matching a filter" is still Bulk; the caller resolves the ids. |
 | Input class | Embedded class in `app.<app>.actions`, named `<ActionName>Input`. Only what the event needs. |
 | Output class | Embedded class in `app.<app>.actions`, named `<ActionName>Output`. Always a dedicated class, even for one value. |
@@ -144,6 +144,32 @@ request/response, not a stored document.
 6. Apply when asked: input/output classes and the target via
    `add_object_class`, then `register_action`, then `replace_action_script`,
    recording each success.
+
+## Classes no app owns
+
+An action's target can also be a class no app owns (`system.*`, a class
+made in the BootstrApp designer), when the user can update its records:
+
+- The manifest adds `"appName": "<this app>"` (the tool argument that names
+  the app the action belongs to); `check` asks for it. The input and output
+  classes stay in `app.<app>.actions`.
+- The server requires the developer's own Update access to the class's
+  records and a flow on the class (one is given in the designer).
+- `register_action` grants it to the app's default profile, which is what
+  makes it the app's: the tools only see and change the actions this app
+  registered there. Actions the designer made on the class stay the
+  designer's.
+- Only actions that run nothing but their script are managed: if the class's
+  flow runs any other step on the action, the tools refuse it. Flow steps
+  and class event scripts stay limited to the app's own classes.
+- Action access goes in `access/actions/<actionName>.json` with
+  `"profileApp": "<this app>"`; the default profile is kept. The app's
+  profiles still need access to the class's records for the script to read
+  or write them with their access (a class access draft, see the
+  `bootstrapp-access` skill).
+- `publish_app` doesn't carry these actions yet.
+
+See "Actions on classes no app owns" in the server's `tools.md`.
 
 ## After registering
 

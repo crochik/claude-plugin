@@ -42,6 +42,7 @@ const FORBIDDEN = [
   [/\bfor\s*\(\s*(const|let)\s+\w+\s+in\b/, "for…in is not supported; use for…of over an array or an index loop"],
   [/\b(break|continue)\s+[A-Za-z_]\w*\s*;/, "labeled break/continue are not supported"],
   [/\bMath\s*\./, "there is no global Math object; use @system.math (import * as math from \"@system.math\"; math.round(x, 2)); see api-script.md, \"Numbers\""],
+  [/\bJSON\s*\./, "there is no global JSON object; use @system.json (import * as json from \"@system.json\"; json.stringify(x), json.parse(s), json.tryParse(s)); see api-script.md, \"JSON and logging\""],
   [/\b(const|let)\s*[\[{]/, "destructuring is not supported"],
   [/\bundefined\b/, "undefined is not a literal; use null"],
   [/\btypeof\b|\binstanceof\b/, "typeof/instanceof are not supported"],

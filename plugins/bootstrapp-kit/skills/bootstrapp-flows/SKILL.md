@@ -26,7 +26,9 @@ is the workflow.
 
 Both live in the same flow: an action's script and a class event script are
 Run Script steps there, shown by `get_flow` with `managedBy`. Change those
-only through their own tools; the flow tools refuse them.
+only through their own tools; the flow tools refuse them. To limit an
+action to some statuses, use `replace_action_statuses` (see
+`bootstrapp-actions`, "Statuses").
 
 ## Words
 
@@ -54,6 +56,9 @@ only through their own tools; the flow tools refuse them.
    steps' `trigger`.
 6. Change with `replace_flow_step` (send only what changes) and
    `replace_flow_step_output` (an output's description and color).
+   `replace_flow_step`'s `objectStatus` (a status's name or id, or `any`)
+   moves a step to another lane, with every step under it; move the step a
+   trigger starts, since a chained step follows its parent.
 7. `remove_flow_step` deletes the step **and every step under it** and can't
    be undone: run `get_flow` first and confirm with the user what goes.
 

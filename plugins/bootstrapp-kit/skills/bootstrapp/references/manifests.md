@@ -45,6 +45,10 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
   when the app uses a standard generator instead. `client.requiredFields`
   (`outputRequired` or `inputOnly`) is passed to `generate_openapi_spec`
   on every regeneration, so the models keep the same shape.
+  `client.routes` (optional, `current` or `legacy`) is passed as
+  `generate_openapi_spec`'s `routes`. `legacy` keeps the routes specs had
+  before the app routes moved to PI.OpenAPI, for an existing client that
+  still calls them. Leave it unset for new clients.
 
 ## `classes/<fullObjectType>.json`
 

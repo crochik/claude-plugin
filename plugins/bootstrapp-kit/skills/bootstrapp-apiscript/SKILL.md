@@ -59,6 +59,16 @@ return execute(input);
 The mistakes that matter most (the rule book has the rest):
 
 - `execute` is not called for you: **end with `return execute(input);`**.
+- An action's `input` is the same however it runs (API, flow,
+  `actions.<name>()`, `invoke_action`): the request's fields at the top,
+  plus `input.Object` (the record an instance action runs on) and
+  `input.Event`. The record's id is `input.Event.TargetId`, always set.
+  `input.id` exists only when the action's input class declares `id` and
+  the caller sends it (never a run id), so a script on an action with no
+  input class (a form, or a flow step) reads the record from `input.Object`
+  / `input.Event.TargetId`, never `input.id`. Ids and dates are strings. Write one script for every path, and don't
+  name request fields `Object`, `Event`, `Objects`, `InitialObject` or
+  `InitialEvent` (the rule book's "An action's input").
 - Import every namespace you use; bare type names resolve only through
   imports. Platform modules are `@system.<name>`, plugins
   `@plugin.<name>`, and class modules are named after their namespace
@@ -413,7 +423,8 @@ Read the exact types with `get_plugin` (`declarations`) or in
    push again. Record it (`record script <actionName>`, `record
    shared-script <name>`, `record event-script <file name without .ts>`).
 6. Run an action once with `invoke_action` (real writes; pick input that is
-   safe to create; `profileName` runs it with a restricted profile's
+   safe to create; an instance action needs the record's `id` in the input,
+   and its script gets the record as `input.Object`; `profileName` runs it with a restricted profile's
    access). A class event script runs when you create or update an object
    of its class. A runtime error names the line, the source and the call
    stack.

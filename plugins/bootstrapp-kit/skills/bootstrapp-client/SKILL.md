@@ -43,6 +43,18 @@ were never applied won't be in it.
    models and changes which properties are optional, so the wrapper and call
    sites may need fixes. The API's `GET /openapi/v1/Generate/Profile/{id}`
    takes the same value as `?requiredFields=`.
+
+   Pass `routes` from `client.routes` too, when it is set. `current` (the
+   default) lists PI.OpenAPI's routes (`/openapi/api/objects|forms|dataviews|push/...`).
+   `legacy` lists the routes specs had before the app routes moved there:
+   the API's `/app/api/Object/{class}({id})/...`,
+   `/openapi/api/Object/.../CustomAction(...)` for script actions, and
+   `/files/api/File({id})/...`. Use `legacy` only for an existing client that
+   has to keep calling those routes. New clients leave it unset. Plugin
+   operations (designer, places, LLM chats) keep their current routes
+   either way. The result's `routes` (also in the spec as
+   `info.x-bootstrapp-routes`) says which one was used. Keep the same value
+   on every regeneration. The REST endpoint takes it as `?routes=`.
 2. **Settings.** Read `client` in `bootstrapp/app.json`; if missing, pick
    defaults from the app's stack and write them back:
    - `language`: `typescript` for web/Node, `flutter` for Dart, otherwise the
@@ -115,7 +127,7 @@ were never applied won't be in it.
 ## Regenerating
 
 After classes, actions, access or plugins change: steps 1 and 3 again,
-with the same `client.requiredFields`, `outputDir` and
+with the same `client.requiredFields`, `client.routes`, `outputDir` and
 `client.generator.build`, then step 5. The spec is saved in
 `bootstrapp/generated/openapi.yaml`, so a regeneration without backend
 changes (a newer generator, an edited template) only needs step 3. To pick

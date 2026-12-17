@@ -62,8 +62,11 @@ The mistakes that matter most (the rule book has the rest):
 - An action's `input` is the same however it runs (API, flow,
   `actions.<name>()`, `invoke_action`): the request's fields at the top,
   plus `input.Object` (the record an instance action runs on) and
-  `input.Event`. `input.id` is the request's `id`, never a run id, and ids
-  and dates are strings. Write one script for every path, and don't
+  `input.Event`. The record's id is `input.Event.TargetId`, always set.
+  `input.id` exists only when the action's input class declares `id` and
+  the caller sends it (never a run id), so a script on an action with no
+  input class (a form, or a flow step) reads the record from `input.Object`
+  / `input.Event.TargetId`, never `input.id`. Ids and dates are strings. Write one script for every path, and don't
   name request fields `Object`, `Event`, `Objects`, `InitialObject` or
   `InitialEvent` (the rule book's "An action's input").
 - Import every namespace you use; bare type names resolve only through

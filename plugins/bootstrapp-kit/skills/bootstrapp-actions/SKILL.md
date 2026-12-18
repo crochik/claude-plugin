@@ -147,18 +147,29 @@ request/response, not a stored document.
 
 ## Classes no app owns
 
+Changing an action, its script or a class event script needs the class's
+design permissions on any class, your own app's included: `ActionScripts`
+for actions and their scripts, `ClassEvents` + `Elevated` for event scripts,
+plus `Elevated` for a script that runs elevated or as a profile (see the
+`bootstrapp-access` skill, "Design permissions"). `add_object_class` gives
+you `All` on the classes you add, so this only bites on classes someone else
+added or restricted. The class must exist before `register_action`.
+
 An action's target can also be a class no app owns (`system.*`, a class
 made in the BootstrApp designer), when the user can update its records:
 
 - The manifest adds `"appName": "<this app>"` (the tool argument that names
   the app the action belongs to); `check` asks for it. The input and output
   classes stay in `app.<app>.actions`.
-- The server requires the developer's write access to classes (Update on
-  the `ObjectType` class, as the designer does; access to the class's own
+- The server requires the developer's write access to classes (Read and
+  Update on the `ObjectType` class, as the designer does; access to the class's own
   records doesn't count), `ActionScripts` in the class's design permissions
   (`get_class_design_access`; see the `bootstrapp-access` skill, "Design
   permissions") and a flow on the class. Granting `ActionScripts` with
   `replace_class_design_access` gives a class without a flow a default one.
+- A script that runs elevated or as a profile also needs `Elevated` in the
+  class's design permissions, even when only its code changes (the setting
+  is kept from before). Without it, leave `elevated` false and no `profile`.
 - `register_action` grants it to the app's default profile, which is what
   makes it the app's: the tools only see and change the actions this app
   registered there. Actions the designer made on the class stay the

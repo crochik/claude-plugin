@@ -26,9 +26,9 @@ matters, since **the server's copy wins**.
   `copyAccessFrom` in `app.json` (`init_app`), e.g. a new account's `Admin`
   profile. Sign-ups get that access too until `auth.json` points sign-up at a
   restricted profile.
-- `replace_class_access` changes classes of apps you own, and a class no
-  app owns whose design permissions give you `GrantAccess` (see "Design
-  permissions"). Otherwise access to a class no app owns (outside `app.*`,
+- `replace_class_access` changes a class whose design permissions give you
+  `GrantAccess` (see "Design permissions"), your own apps' classes included.
+  Otherwise access to a class no app owns (outside `app.*`,
   `system.*` included) is proposed with `replace_class_access_draft` (same
   arguments) as a class draft, which the user applies in the BootstrApp
   designer.
@@ -287,19 +287,26 @@ may use its records: each class's design permissions, entries keyed like
 record permissions (profile, user, organization or role) and resolved the
 same way, first match on your own sign-in (usually your MCP profile).
 
-- Flags: `Class`, `GrantAccess` (change a class's record access, up to your
-  own), `GrantDesign` (change these entries, up to your own), `ActionScripts`
-  (script actions with `appName` on a class no app owns), `ClassEvents`,
-  `Elevated`, `Steps`, `All`. Today the server enforces `ActionScripts`,
-  `GrantAccess`, `GrantDesign` and `Elevated` (an action script with `appName`
-  that runs elevated or as a profile, even a code-only change). The designer's
-  flow builder checks `Steps`, `ActionScripts`, `ClassEvents` and `Elevated` on
-  every step a user changes, and a class with no entries allows nobody but its
-  app's owner.
-- Every flag also needs Update on the `ObjectType` class (write access to
-  classes). Account admins get nothing special.
-- On your own apps' classes you have every flag; `add_object_class` and
-  `replace_object_class` also give your MCP sign-in's profile `All`.
+- Flags: `Class` (`replace_object_class`, `set_class_full_text_search`),
+  `GrantAccess` (`replace_/remove_class_access`, `replace_action_access`, up to
+  your own access), `GrantDesign` (change these entries, up to your own),
+  `ActionScripts` (actions and their scripts), `ClassEvents` (event scripts,
+  together with `Elevated`, since they run as the account or a profile),
+  `Elevated` (a script that runs elevated or as a profile, even a code-only
+  change), `Steps` (other flow steps), `All`. Every change to an existing
+  class checks them, in the MCP tools and in the designer (Apply, flow
+  builder). A class with no entries allows nobody.
+- Owning an app gives nothing special except adding classes to it:
+  `add_object_class` gives your MCP sign-in's profile `All` on the new class.
+  Older app classes were given to their owners' MCP profiles once by the
+  platform. If a tool says the design permissions don't give you a flag on
+  your own app's class, someone with `GrantDesign` there grants it.
+- Every flag also needs Read and Update on the `ObjectType` class (write
+  access to classes), and the class has to be within that access's
+  constraints (an account can limit you to some namespaces). Account admins
+  get nothing special.
+- Reading a class's actions, event scripts or flow takes owning its app or
+  any design permission on it.
 - `get_class_design_access(fullObjectType)` shows the entries and yours;
   `replace_class_design_access(fullObjectType, permissions, grantee?, kind?)`
   sets one (`grantee` left out = your own sign-in's profile; `permissions: []`

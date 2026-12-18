@@ -20,7 +20,12 @@ function's result).
    function the script may use, generated from the app's registered classes,
    actions and shared scripts. Regenerate it (`generate_platform_definitions`,
    save the URL's content to that path) whenever those changed since it was
-   saved, or if it is missing. Grep it; don't read it whole.
+   saved, or if it is missing. Grep it; don't read it whole. It follows the
+   app's default profile (scripts with the caller's access). For a script that
+   runs elevated to the account (`elevated: true`, or a class event script
+   with no profile), or as a profile, generate it with `runAs: "account"` or
+   `runAs: "<profile>"` to `bootstrapp/generated/platform.<account|profile>.d.ts`:
+   saving checks those scripts with that access, not the default profile's.
 2. **The server's rule book**: `bootstrapp://reference/api-script.md`, and
    the grammar `api-script.g4`. It is the only copy of the language rules
    and of how shared scripts, action calls, transactions, elevated scripts,

@@ -292,7 +292,10 @@ same way, first match on your own sign-in (usually your MCP profile).
   (script actions with `appName` on a class no app owns), `ClassEvents`,
   `Elevated`, `Steps`, `All`. Today the server enforces `ActionScripts`,
   `GrantAccess`, `GrantDesign` and `Elevated` (an action script with `appName`
-  that runs elevated or as a profile, even a code-only change).
+  that runs elevated or as a profile, even a code-only change). The designer's
+  flow builder checks `Steps`, `ActionScripts`, `ClassEvents` and `Elevated` on
+  every step a user changes, and a class with no entries allows nobody but its
+  app's owner.
 - Every flag also needs Update on the `ObjectType` class (write access to
   classes). Account admins get nothing special.
 - On your own apps' classes you have every flag; `add_object_class` and

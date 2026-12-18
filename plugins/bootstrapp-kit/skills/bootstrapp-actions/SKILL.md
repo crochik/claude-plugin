@@ -159,6 +159,9 @@ made in the BootstrApp designer), when the user can update its records:
   (`get_class_design_access`; see the `bootstrapp-access` skill, "Design
   permissions") and a flow on the class. Granting `ActionScripts` with
   `replace_class_design_access` gives a class without a flow a default one.
+- A script that runs elevated or as a profile also needs `Elevated` in the
+  class's design permissions, even when only its code changes (the setting
+  is kept from before). Without it, leave `elevated` false and no `profile`.
 - `register_action` grants it to the app's default profile, which is what
   makes it the app's: the tools only see and change the actions this app
   registered there. Actions the designer made on the class stay the

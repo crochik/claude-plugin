@@ -291,7 +291,8 @@ same way, first match on your own sign-in (usually your MCP profile).
   own), `GrantDesign` (change these entries, up to your own), `ActionScripts`
   (script actions with `appName` on a class no app owns), `ClassEvents`,
   `Elevated`, `Steps`, `All`. Today the server enforces `ActionScripts`,
-  `GrantAccess` and `GrantDesign`.
+  `GrantAccess`, `GrantDesign` and `Elevated` (an action script with `appName`
+  that runs elevated or as a profile, even a code-only change).
 - Every flag also needs Update on the `ObjectType` class (write access to
   classes). Account admins get nothing special.
 - On your own apps' classes you have every flag; `add_object_class` and

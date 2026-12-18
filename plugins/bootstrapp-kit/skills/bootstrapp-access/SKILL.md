@@ -255,7 +255,9 @@ folder, with `"profileApp": "<this app>"` (format in
 
 - Grant **`Admin` first**. `generate_platform_definitions`,
   `generate_openapi_spec` and script validation include every class the
-  app's `Admin` profile can create, read or update, whatever its namespace,
+  app's `Admin` profile can create, read or update, whatever its namespace
+  (scripts elevated to the account are checked with the account's access,
+  ones run as a profile with that profile's),
   and `Admin` has no access to a class it doesn't own until granted. Then
   grant each restricted profile that needs it.
 - Regenerate `platform.d.ts` and the OpenAPI spec after the grant; read the

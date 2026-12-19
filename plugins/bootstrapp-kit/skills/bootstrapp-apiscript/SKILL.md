@@ -95,8 +95,10 @@ The mistakes that matter most (the rule book has the rest):
   bigger). Rule book, "Update many".
 - When one record's new value depends on its stored one (`Inc` a counter,
   `AddToSet` a tag) or the script needs the record after the write, use
-  `updateOneX(filter, operations)`: `updateManyX` for one record (filter
-  on `_id` or a unique field; when several match only the first changes),
+  `updateOneX(filter, operations, options?)`: `updateManyX` for one record
+  (filter on `_id` or a unique field; when several match only the first
+  changes, `options.orderBy`/`reverseOrder` pick which, e.g. a job queue;
+  `options.returnBefore` returns the record as it was),
   one atomic find-and-update, and it returns the updated record (`null`
   when nothing matches, so an extra condition on the current status works
   as a compare-and-set). Not a `filterX` + `updateXById` pair. Rule book,

@@ -137,6 +137,13 @@ The mistakes that matter most (the rule book has the rest):
 | Shared script | `bootstrapp/shared/<name>.ts` + `<name>.json` (`scriptName`, `description`, optional `inputObjectType`, `outputObjectType`, `profiles`) | `replace_script`, before the scripts that call it |
 | Class event script | `bootstrapp/events/<fullObjectType>.<created\|updated>.<scriptName>.ts` | `replace_class_event_script` |
 
+Pushing any of them (or deleting one, or setting its network policy) also
+takes your record access to the scripts class `openapi.AppScript`: Create
+for a new script, Update for an existing one, Delete to remove one, within
+that class's constraints (see the `bootstrapp-access` skill, "Script
+access"). A refusal there is the account's setting: tell the user, don't
+work around it.
+
 Formats: the `bootstrapp` skill's `references/manifests.md`. Shared
 scripts' payload classes follow the action ones: embedded classes in
 `app.<app>.actions` named `<ScriptName>Input` / `<ScriptName>Output`, or a

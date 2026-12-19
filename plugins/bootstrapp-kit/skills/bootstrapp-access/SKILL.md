@@ -317,6 +317,16 @@ same way, first match on your own sign-in (usually your MCP profile).
   (the `DesignRBAC` field of the `ObjectType` records, e.g. by a new
   account's `Designer` profile). Class drafts never carry them.
 
+## Script access
+
+Scripts (shared, action and class event scripts) are records of the class
+`openapi.AppScript`, so who may write them is that class's record access:
+Create to add one, Update to change one, Delete to delete one, and the
+stored script within its constraints and update / delete constraints (e.g.
+`Name` starting with `app.<app>.` keeps a developer to one app). It comes on
+top of owning the app and the class's design permissions. It is set by an
+account admin on that class, not by the kit: don't change it unasked.
+
 ## Users and organizations
 
 People are data, not design, so there are no manifests for them. Users and

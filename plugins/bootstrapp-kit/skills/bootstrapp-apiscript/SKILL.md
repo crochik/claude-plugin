@@ -95,12 +95,12 @@ The mistakes that matter most (the rule book has the rest):
   bigger). Rule book, "Update many".
 - When one record's new value depends on its stored one (`Inc` a counter,
   `AddToSet` a tag) or the script needs the record after the write, use
-  `updateOneX(filter, operations)`: `updateManyX` for the one record the
-  filter identifies (`_id Eq id`, or any identifying conditions), one
-  atomic write, and it returns the updated record (`null` when nothing
-  matches, so an extra condition on the current status works as a
-  compare-and-set; more than one match throws). Not a `filterX` +
-  `updateXById` pair. Rule book, "Update one".
+  `updateOneX(filter, operations)`: `updateManyX` for one record (filter
+  on `_id` or a unique field; when several match only the first changes),
+  one atomic find-and-update, and it returns the updated record (`null`
+  when nothing matches, so an extra condition on the current status works
+  as a compare-and-set). Not a `filterX` + `updateXById` pair. Rule book,
+  "Update one".
 - A transaction still open when the script ends is aborted: commit before
   returning.
 - Arrow functions work (`x => x * 2`, `(a, b) => { … }`, closures), and so

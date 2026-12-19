@@ -1,6 +1,6 @@
 ---
 name: bootstrapp-apiscript
-description: Write and check ApiScripts, the small TypeScript dialect that implements BootstrApp actions, shared scripts and class event scripts (run when an object is created or updated) - the grammar, the execution model (input global, return value), the per-app function surface from platform.d.ts (filterX, createX, updateXById, updateManyX, shared scripts, other actions), reusable code in shared scripts, atomic multi-write scripts with @system.mongodb transactions, and whether a script runs elevated or with the caller's access. Use whenever writing, reviewing, fixing or porting server logic into a BootstrApp action script.
+description: Write and check ApiScripts, the small TypeScript dialect that implements BootstrApp actions, shared scripts and class event scripts (run when an object is created or updated) - the grammar, the execution model (input global, return value), the per-app function surface from platform.d.ts (filterX, createX, updateXById, updateManyX, updateOneX, shared scripts, other actions), reusable code in shared scripts, atomic multi-write scripts with @system.mongodb transactions, and whether a script runs elevated or with the caller's access. Use whenever writing, reviewing, fixing or porting server logic into a BootstrApp action script.
 license: Proprietary. Copyright (c) 2026 Crochik Software Solutions, LLC. Use requires agreement to its license terms and its prior written authorization; see LICENSE.
 ---
 
@@ -83,7 +83,7 @@ The mistakes that matter most (the rule book has the rest):
   names everything you read. Conditions are ANDed; for an either/or use a
   group, `{ operator: "Or", conditions: [...] }` (`"And"` to nest one
   inside an `Or`), with no `#text` or related-object fields inside it.
-  `updateManyX`'s filter takes groups too.
+  `updateManyX`'s and `updateOneX`'s filters take groups too.
 - `updateXById` is a patch: send only the changed fields.
 - The same change to every record matching a filter (archive all open
   tasks of a project, `Inc` a counter, `AddToSet` a tag) is one
@@ -93,6 +93,13 @@ The mistakes that matter most (the rule book has the rest):
   allow and fails whole (nothing written) on a field it can't change or
   over `max` matches (1000 by default; pass more when the set can be
   bigger). Rule book, "Update many".
+- When one record's new value depends on its stored one (`Inc` a counter,
+  `AddToSet` a tag) or the script needs the record after the write, use
+  `updateOneX(id, operations, filter?)`: the same operations as
+  `updateManyX`, one atomic write, and it returns the updated record
+  (`null` when the id doesn't match `filter` or the caller's constraints,
+  so `filter` works as a compare-and-set on the current status). Not a
+  `filterX` + `updateXById` pair. Rule book, "Update one".
 - A transaction still open when the script ends is aborted: commit before
   returning.
 - Arrow functions work (`x => x * 2`, `(a, b) => { … }`, closures), and so

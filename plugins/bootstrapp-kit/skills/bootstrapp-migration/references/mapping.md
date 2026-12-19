@@ -27,6 +27,7 @@ Only the rows where BootstrApp differs from a straight type mapping:
 | state machine transitions | an `Instance` action per transition (`submitOrder`, `cancelOrder`) |
 | batch operations | `Bulk` action |
 | `UPDATE … SET … WHERE …` (same change to many rows) | `updateMany<Class>(filter, operations)` in the action's script |
+| `UPDATE … SET n = n + 1 WHERE id = … RETURNING *` (one row, from its stored value) | `updateOne<Class>(id, operations, filter?)` in the action's script: returns the updated record |
 | reports / aggregates | `Class` action returning a summary class |
 | DB transaction across tables | one action that validates everything, then writes in a `@system.mongodb` transaction |
 | triggers | a class event script (runs after every create or update of the class), or fold into the action that causes the write |

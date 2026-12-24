@@ -49,6 +49,9 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
   `generate_openapi_spec`'s `routes`. `legacy` keeps the routes specs had
   before the app routes moved to PI.OpenAPI, for an existing client that
   still calls them. Leave it unset for new clients.
+  `client.emptySubclassPlaceholders` (optional, default `true`) is passed
+  as `generate_openapi_spec`'s `emptySubclassPlaceholders`; `false` drops
+  the placeholder property of classes with no fields of their own.
 
 ## `classes/<fullObjectType>.json`
 

@@ -355,8 +355,8 @@ What it covers:
   base class, collection, ...), `fields`, `fields/{name}`,
   `fields/{name}/remove`, `relations`, `profiles`, `profiles/remove`,
   `profiles/{profileOrRole}/forms/{formName}` (the form as that profile
-  sees it; its `Layouts` are the current layouts, the draft's or else the
-  class's), `.../layout` (save them), `discard` and `apply`.
+  sees it), `.../layouts` (its current layouts, the draft's or else the
+  saved ones), `.../layout` (save them), `discard` and `apply`.
 - **Flows:** `flows/{id}` (the tree: per status, its triggers and their
   steps), `statuses`, `statuses/add` and `statuses/{id}` (the class's
   statuses, its lanes), `events?type=User|Scheduled` and `events/{id}` (its
@@ -372,6 +372,7 @@ form's action and values (`Action`, `Parameters`) and returns a
 `DataFormActionResponse` whose `nextUrl` says what to show next. The class
 definition, the draft, the flow tree, the layouts and the class list are
 typed by the plugin's own classes (`api.plugin.designer`: `DesignerObjectType`,
+`DesignerFieldTemplate`, `DesignerRelatedObjectType`,
 `DesignerObjectTypeDraft`, `FlowTree`, `BreakpointLayouts`,
 `SaveFormLayoutsRequest`, `DesignerClassSummary`); the rest are the
 platform's own classes (`Form`, `DataFormActionRequest`,

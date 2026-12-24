@@ -55,6 +55,13 @@ were never applied won't be in it.
    either way. The result's `routes` (also in the spec as
    `info.x-bootstrapp-routes`) says which one was used. Keep the same value
    on every regeneration. The REST endpoint takes it as `?routes=`.
+
+   Pass `emptySubclassPlaceholders: false` when `client.emptySubclassPlaceholders`
+   is `false`. By default a class that extends another and has no fields of
+   its own gets a made-up object property (`_` and 8 hex digits) because some
+   generators refuse an empty class. Turn it off only when the client's
+   generator accepts empty classes. The REST endpoint takes it as
+   `?emptySubclassPlaceholders=false`.
 2. **Settings.** Read `client` in `bootstrapp/app.json`; if missing, pick
    defaults from the app's stack and write them back:
    - `language`: `typescript` for web/Node, `flutter` for Dart, otherwise the
@@ -127,7 +134,8 @@ were never applied won't be in it.
 ## Regenerating
 
 After classes, actions, access or plugins change: steps 1 and 3 again,
-with the same `client.requiredFields`, `client.routes`, `outputDir` and
+with the same `client.requiredFields`, `client.routes`,
+`client.emptySubclassPlaceholders`, `outputDir` and
 `client.generator.build`, then step 5. The spec is saved in
 `bootstrapp/generated/openapi.yaml`, so a regeneration without backend
 changes (a newer generator, an edited template) only needs step 3. To pick

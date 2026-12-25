@@ -185,9 +185,9 @@ Only the app's owner can call the tools that take an app (or a class or
 action of it); see the `bootstrapp-access` skill for the access tools.
 Every tool above except `get_current_user`, the object data tools and the
 two action tools also
-needs **developer access**: a `mcp_bootstrapp` claim of `developer` that a
+needs **developer access**: a `profile_mcp_bootstrapp` claim of `developer` that a
 platform administrator sets on the profile the user signs in to the MCP
-with (`get_current_user` shows it as `profile_mcp_bootstrapp`). Without it those tools aren't listed: if
+with (`get_current_user` shows it). Without it those tools aren't listed: if
 only the object data tools show up, tell the user to ask for developer
 access and sign in again, rather than working around it.
 

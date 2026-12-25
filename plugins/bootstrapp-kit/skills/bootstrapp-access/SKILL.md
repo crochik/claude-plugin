@@ -365,8 +365,8 @@ developer access can list and run the actions their profile was granted
 with `list_object_actions` / `run_object_action`; through the MCP server
 that is the profile they were given for it (their `MCP` profile), not their
 app profile. That profile also says what they may do on the MCP server, with a
-claim a platform administrator sets on it (`mcp_bootstrapp`, in the token
-as `profile_mcp_bootstrapp`): running actions and writing records needs
+claim a platform administrator sets on it (`profile_mcp_bootstrapp`):
+running actions and writing records needs
 `write` or `developer`. With `readonly` the user only reads, whatever the
 profile grants, so a read-only MCP user needs no per-class changes. Without
 the claim the server refuses them.

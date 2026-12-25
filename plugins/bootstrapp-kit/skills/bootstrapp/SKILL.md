@@ -185,17 +185,19 @@ Only the app's owner can call the tools that take an app (or a class or
 action of it); see the `bootstrapp-access` skill for the access tools.
 Every tool above except `get_current_user`, the object data tools and the
 two action tools also
-needs **developer access**, an `mcp_role` of `developer` that a platform
-administrator grants on the user. Without it those tools aren't listed: if
+needs **developer access**: a `profile_mcp_bootstrapp` claim of `developer` that a
+platform administrator sets on the profile the user signs in to the MCP
+with (`get_current_user` shows it). Without it those tools aren't listed: if
 only the object data tools show up, tell the user to ask for developer
 access and sign in again, rather than working around it.
 
-Without any `mcp_role` the MCP is **read-only**: only read-only tools are
+With `readonly` in that claim the MCP is **read-only**: only read-only tools are
 listed, so `create_object`, `update_object` and `run_object_action` are
 hidden and refused, whatever the user's profile allows (the record forms
-ignore the role and only follow the user's data access). An
-`mcp_role` of `readwrite` opens them without the app tools; `developer`
-opens both.
+ignore it and only follow the user's data access). `write`
+(or `enabled`) opens them without the app tools; `developer` opens both.
+Without the claim the server refuses every call and says to ask an
+administrator.
 
 The platform facts live on the server, so they always match the deployed
 version. Read the resource before relying on a detail it covers:

@@ -353,7 +353,10 @@ not a template there, so build the text in the script.
   `pending` says which is missing.
 - `@plugin.google.push` (`plugins/google.push.json`): `registerToken(token,
   clientId?)` / `unregisterToken(token)` register the device token of the
-  user the script runs for (a script without a signed-in user can't), and
+  user the script runs for (a script without a signed-in user can't; the
+  app itself registers with the `RegisterPushToken` operation the plugin
+  puts in its spec, see `bootstrapp-client`, so don't write an action just
+  for that), and
   `sendToUser(userId, n)`, `sendToUserClient(userId, clientId, n)`,
   `sendToToken(token, n)` send a push notification (Firebase) and record
   it for the user, `n = { title, body, url, action, category, data,

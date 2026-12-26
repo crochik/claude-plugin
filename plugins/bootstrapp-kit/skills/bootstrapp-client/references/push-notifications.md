@@ -1,6 +1,6 @@
 # Push notifications in the client
 
-The backend half (adding `google.push`, the scripts that register and send) is
+The backend half (adding `google.push`, the scripts that send) is
 in the `bootstrapp-apiscript` skill under "Service plugins". This file covers
 what the app does. It's written for Flutter with `firebase_messaging`; a web
 app follows the same steps with the Firebase JS SDK and a VAPID key.
@@ -17,29 +17,41 @@ app follows the same steps with the Firebase JS SDK and a VAPID key.
    because secrets never go through the LLM. Without it, sends go through
    the platform's own Firebase project, and tokens from the app's project
    fail there (sender id mismatch).
-3. **Add the plugin and its actions.** `add_plugin(app, "google.push")`,
-   then an action whose script calls `push.registerToken(input.token)` and
-   one that calls `push.unregisterToken(input.token)`. Regenerate the client
-   so both actions are typed. The platform also has
-   `PUT /app/api/PushNotification?token=…` (register for the signed-in user
-   and client) and `DELETE /app/api/PushNotification` (all of this user's
-   tokens for this client), but they aren't in the app's generated spec,
-   so prefer the actions.
+3. **Add the plugin.** `add_plugin(app, "google.push")` puts the
+   registration operations in the app's generated spec; regenerate the
+   client to get them. No action is needed to register a device:
+   - `RegisterPushToken`: `PUT /openapi/api/push/registrations?token=…`
+     registers the token for the signed-in user and client, and returns
+     `{ registrationId }`.
+   - `UnregisterPushToken`: `DELETE /openapi/api/push/registrations/{id}`
+     removes that one device.
+   - `UnregisterAllPushTokens`: `DELETE /openapi/api/push/registrations`
+     removes all of the user's devices for this client.
+
+   If the spec doesn't list them, the plugin was added before it had
+   them: run `add_plugin` again and regenerate. If they are still
+   missing, the server is older; use an action whose script calls
+   `push.registerToken(input.token)` and one that calls
+   `push.unregisterToken(input.token)`. An app that already has those
+   actions can keep them: both write the same registrations.
 
 ## In the app
 
 1. **After sign-in** (never before: registration is for the signed-in
    user), request permission with `FirebaseMessaging.instance.requestPermission()`.
    On iOS, wait for `getAPNSToken()` before `getToken()`.
-2. **Register** the token from `getToken()` through the register action. Do
-   it on every sign-in and app start. Registering the same token again keeps
-   one registration.
+2. **Register** the token from `getToken()` with `RegisterPushToken`, and
+   store the `registrationId` it returns on the device. Do it on every
+   sign-in and app start. Registering the same token again keeps one
+   registration and returns the same id.
 3. **Keep it current:** listen to `onTokenRefresh` and register the new
-   token. A token Firebase reports as unregistered is deactivated by the
-   platform on the next send.
-4. **On sign-out,** call the unregister action with the current token
-   *before* dropping the session, then `deleteToken()`. Otherwise the next
-   user on the device gets the previous user's notifications.
+   token, replacing the stored `registrationId`. A token Firebase reports
+   as unregistered is deactivated by the platform on the next send.
+4. **On sign-out,** call `UnregisterPushToken` with the stored
+   `registrationId` (not `UnregisterAllPushTokens`, which also silences the
+   user's other devices) *before* dropping the session, then
+   `deleteToken()`. Otherwise the next user on the device gets the
+   previous user's notifications.
 5. **Handle the three entry points:**
    - `FirebaseMessaging.onMessage` (app in the foreground). Android shows
      nothing by itself, so show it with `flutter_local_notifications` on the

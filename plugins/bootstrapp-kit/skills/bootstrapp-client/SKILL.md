@@ -278,7 +278,9 @@ For an app that receives push notifications (Firebase), follow
 the Firebase project and the account's `firebase` integration, then
 registering the device token after sign-in, refreshing it, unregistering
 it on sign-out, and handling foreground, background, tapped and silent
-messages. The scripts that register and send are in `bootstrapp-apiscript`.
+messages. Adding `google.push` puts the operations that register and unregister a
+device in the generated client; the scripts that send are in
+`bootstrapp-apiscript`.
 
 ## Address autocomplete
 

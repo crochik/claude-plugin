@@ -193,6 +193,8 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
   (`["proposal", "quote"]` for an `Estimate`): class searches match them, so
   a model finds the class from the user's own word. Take them from how the
   user talks; only real synonyms, singular, and none already in the name.
+  Aliases are only for searching: every tool, foreign key and script takes
+  the class's own name.
 
 ## Changing a class that is already applied
 

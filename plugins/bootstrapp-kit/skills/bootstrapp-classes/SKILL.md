@@ -189,6 +189,10 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
 - Full text search over a top-level class's text fields is on by default
   (`#text`); set `"isFullTextSearchable": false` in the manifest for
   classes nobody searches.
+- Fill in `aliases` when you create a class people also call something else
+  (`["proposal", "quote"]` for an `Estimate`): class searches match them, so
+  a model finds the class from the user's own word. Take them from how the
+  user talks; only real synonyms, singular, and none already in the name.
 
 ## Changing a class that is already applied
 

@@ -152,7 +152,8 @@ publish/deploy, assistants, form themes).
 | `invoke_action` | Run an action's stored script now, as the owner (real writes), optionally with a profile's access (`profileName`) or another time limit (`timeoutSeconds`, default 60, at most 600; 3600 when the client supports MCP tasks). From such a client a run longer than a few seconds comes back as a task the client polls; `run_object_action`, `publish_app` and `deploy_app` do the same. |
 | `get_object_class` | Read one class in full: type, base, indexed fields, foreign keys (with `criteria`), and its API schemas (read/create/update plus dependencies). `view: "stored"` returns the class document as saved instead (own fields with their stored types, relations with criteria, unique indexes, collection, initial flow/status), with no profile; a class no app owns (`o365.*`, `system.*`, ...) is always read that way when `appName` is left out. |
 | `set_class_full_text_search` | Turn a class's `#text` search on or off without sending the class again. |
-| `get_namespaces`, `get_object_classes` | List what exists (names only, paged). |
+| `set_class_aliases` | Replace a class's `aliases` (other names people use for it, matched by class searches) without sending the class again; also on a class no app owns, with `Class` in its design permissions. |
+| `get_namespaces`, `get_object_classes` | List what exists (names only, paged); `search` finds classes by words in their name, label, aliases or description. |
 | `generate_platform_definitions` | URL of the `.d.ts` describing every function a script may call. |
 | `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile than the default (the app's, or any of the account's by id or unique name); `requiredFields` `outputRequired` (default) or `inputOnly` (response models list no required fields, for a client several profiles share); `routes` `current` (default) or `legacy` (the pre-PI.OpenAPI app routes, for an existing client; plugin operations stay current); `emptySubclassPlaceholders` `false` drops the placeholder property of subclasses with no fields of their own. |
 | `get_platform_operations`, `replace_profile_platform_operations` | The platform operations (generic forms, user action form/run/menu, lookups, tags, data view, the account's own) a profile opts into for its generated spec; none by default. |
@@ -216,8 +217,8 @@ it as a manifest, and keep each foreign key's `relationName` and `criteria`; a c
 group (`{ operator: "Or" | "And", conditions }`) was set in the designer
 and is read only: MCP refuses to write one, and a foreign key sent
 without it clears it, so change that class in the designer; read the local manifest first when there is one);
-`set_class_full_text_search` changes `isFullTextSearchable`, so update the
-manifest to match.
+`set_class_full_text_search` changes `isFullTextSearchable` and
+`set_class_aliases` changes `aliases`, so update the manifest to match.
 
 Download URLs from the generate tools are single use. Fetch them straight to
 disk (`curl -fsSL -o <path> <url>`) and do not print the files: they are large

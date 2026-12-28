@@ -259,6 +259,12 @@ function check(state) {
     const parts = name.split(".");
     const short = parts.at(-1);
     const ns = parts.slice(0, -1).join(".");
+    if (cls.aliases !== undefined) {
+      if (!Array.isArray(cls.aliases) || cls.aliases.some((x) => typeof x !== "string" || !x.trim())) error(where, "aliases must be a list of names (strings)");
+      else if (cls.aliases.length > 20) error(where, "a class can have at most 20 aliases");
+      else for (const alias of cls.aliases) if (alias.trim().length > 60) error(where, `alias "${alias}" is too long: at most 60 characters`);
+    }
+
     // a class outside the app's namespace is proposed as a draft (add_class_draft/replace_class_draft) the user applies
     const draft = isDraftClass(root, name);
     if (draft) {
@@ -1273,8 +1279,8 @@ function plan(state) {
   for (const item of dependencyOrder(classItems, state)) {
     if (item.state !== "new" && item.state !== "changed") continue;
     const { data } = state.classes.find((c) => c.data.fullObjectType === item.name);
-    const { fullObjectType, type, baseObjectType, discriminatorField, discriminatorValue, indexedFields, foreignKeys, schema, isFullTextSearchable, collectionName, databaseName } = strip(data);
-    const args = { appName, fullObjectType, type, ...(baseObjectType ? { baseObjectType } : {}), ...(discriminatorField ? { discriminatorField } : {}), ...(discriminatorValue ? { discriminatorValue } : {}), indexedFields, ...(foreignKeys?.length ? { foreignKeys } : {}), schema, ...(typeof isFullTextSearchable === "boolean" ? { isFullTextSearchable } : {}) };
+    const { fullObjectType, type, baseObjectType, discriminatorField, discriminatorValue, indexedFields, foreignKeys, schema, isFullTextSearchable, aliases, collectionName, databaseName } = strip(data);
+    const args = { appName, fullObjectType, type, ...(baseObjectType ? { baseObjectType } : {}), ...(discriminatorField ? { discriminatorField } : {}), ...(discriminatorValue ? { discriminatorValue } : {}), indexedFields, ...(foreignKeys?.length ? { foreignKeys } : {}), schema, ...(typeof isFullTextSearchable === "boolean" ? { isFullTextSearchable } : {}), ...(Array.isArray(aliases) ? { aliases } : {}) };
     const usesDrafts = [...new Set([baseObjectType, ...(foreignKeys ?? []).map((fk) => fk.referenceObjectType), ...embeddedFields(data).map(([, target]) => target)])]
       .filter((target) => target && target !== item.name && drafted.has(target));
     const waitNote = usesDrafts.length ? `uses ${usesDrafts.join(", ")}, sent as class draft(s): the server saves it with missing references, and it can't be used until the user applies them` : null;

@@ -186,7 +186,10 @@ variants),
 every property holding ids, with `dictionaryPart` for a dictionary, and
 `relationName` on a string one to name its relation, and optional
 `criteria` limiting the records it can pick, see `bootstrapp-classes`),
-`schema`, `isFullTextSearchable` (optional, default `true`).
+`schema`, `isFullTextSearchable` (optional, default `true`), `aliases`
+(optional: other names people use for one record, e.g. `["claim"]`; to
+remove them all from an applied class set `[]`, since leaving the key out
+keeps the stored ones).
 
 ## `actions/<actionName>.json`
 

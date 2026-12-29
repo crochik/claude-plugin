@@ -55,6 +55,13 @@ were never applied won't be in it.
    either way. The result's `routes` (also in the spec as
    `info.x-bootstrapp-routes`) says which one was used. Keep the same value
    on every regeneration. The REST endpoint takes it as `?routes=`.
+
+   Pass `emptySubclassPlaceholders: false` when `client.emptySubclassPlaceholders`
+   is `false`. By default a class that extends another and has no fields of
+   its own gets a made-up object property (`_` and 8 hex digits) because some
+   generators refuse an empty class. Turn it off only when the client's
+   generator accepts empty classes. The REST endpoint takes it as
+   `?emptySubclassPlaceholders=false`.
 2. **Settings.** Read `client` in `bootstrapp/app.json`; if missing, pick
    defaults from the app's stack and write them back:
    - `language`: `typescript` for web/Node, `flutter` for Dart, otherwise the
@@ -127,7 +134,8 @@ were never applied won't be in it.
 ## Regenerating
 
 After classes, actions, access or plugins change: steps 1 and 3 again,
-with the same `client.requiredFields`, `client.routes`, `outputDir` and
+with the same `client.requiredFields`, `client.routes`,
+`client.emptySubclassPlaceholders`, `outputDir` and
 `client.generator.build`, then step 5. The spec is saved in
 `bootstrapp/generated/openapi.yaml`, so a regeneration without backend
 changes (a newer generator, an edited template) only needs step 3. To pick
@@ -270,7 +278,9 @@ For an app that receives push notifications (Firebase), follow
 the Firebase project and the account's `firebase` integration, then
 registering the device token after sign-in, refreshing it, unregistering
 it on sign-out, and handling foreground, background, tapped and silent
-messages. The scripts that register and send are in `bootstrapp-apiscript`.
+messages. Adding `google.push` puts the operations that register and unregister a
+device in the generated client; the scripts that send are in
+`bootstrapp-apiscript`.
 
 ## Address autocomplete
 
@@ -338,18 +348,47 @@ as an `LlmChatStreamEvent`.
 
 For a client that edits the account's design (an admin tool, not an
 end-user app), add `@plugin.designer` to the app (`add_plugin`): it has no
-script functions, it puts the designer's operations (the API service's
-`/api/v2/` routes, tags `ObjectTypeDesigner`, `FlowBuilder`, `FormDesigner`
-and `ObjectType`) in `generated/openapi.yaml` for every profile the app has
-then. After adding a profile call `add_plugin` for `designer` again, then
-regenerate the spec and the client. Their bodies and responses are the
+script functions, it puts the designer's operations (PI.OpenAPI's
+`/openapi/api/designer/` routes, tags `ObjectTypeDesigner`, `FlowBuilder`,
+`FormDesigner` and `ObjectType`) in `generated/openapi.yaml` for every
+profile the app has then. After adding a profile, or after a server update
+that added designer routes, call `add_plugin` for `designer` again, then
+regenerate the spec and the client.
+
+What it covers:
+
+- **Classes:** `classes` (the list, optionally one `namespace`),
+  `classes/{class}` (a definition), `classes/{class}/draft` (your draft of
+  it, created when there is none), `classes/duplicate`, and `profiles` (the
+  profile names that permissions use, besides the roles).
+- **Drafts:** `drafts/{id}` (the draft's own settings: label, description,
+  base class, collection, ...), `fields`, `fields/{name}`,
+  `fields/{name}/remove`, `relations`, `profiles`, `profiles/remove`,
+  `profiles/{profileOrRole}/forms/{formName}` (the form as that profile
+  sees it), `.../layouts` (its current layouts, the draft's or else the
+  saved ones), `.../layout` (save them), `discard` and `apply`.
+- **Flows:** `flows/{id}` (the tree: per status, its triggers and their
+  steps), `statuses`, `statuses/add` and `statuses/{id}` (the class's
+  statuses, its lanes), `events?type=User|Scheduled` and `events/{id}` (its
+  user and scheduled events; system events can't change), the step forms
+  under `events/{id}/actions`, `steps/{id}` (edit, or `Delete`),
+  `steps/{id}/move?direction=Up|Down` (steps of a trigger run in order),
+  copy, cut, paste, `placeholders` and `outputs/{eventTypeId}`. A trigger a
+  step uses can't be deleted.
+- **Form designer:** `forms`, `forms/fields/{fieldClass}`, `forms/actions`.
+
+Most are forms: a GET returns the `Form` to render, the POST takes the
+form's action and values (`Action`, `Parameters`) and returns a
+`DataFormActionResponse` whose `nextUrl` says what to show next. The class
+definition, the draft, the flow tree, the layouts and the class list are
+typed by the plugin's own classes (`api.plugin.designer`: `DesignerObjectType`,
+`DesignerFieldTemplate`, `DesignerRelatedObjectType`,
+`DesignerObjectTypeDraft`, `FlowTree`, `BreakpointLayouts`,
+`SaveFormLayoutsRequest`, `DesignerClassSummary`); the rest are the
 platform's own classes (`Form`, `DataFormActionRequest`,
-`DataFormActionResponse`, `ObjectTypeDraft`, `FieldTemplate`, ...). Most are
-forms: a GET returns the `Form` to render, the POST takes the form's action
-and values (`Action`, `Parameters`) and returns a `DataFormActionResponse`
-whose `nextUrl` says what to show next. Only an admin user of the account
-can call them; drafts still need Apply to change a class. The plugin also
-turns on the MCP's flow tools for the app (`bootstrapp-flows`).
+`DataFormActionResponse`, `FieldTemplate`, ...). Only an admin user of the
+account can call them; drafts still need Apply to change a class. The plugin
+also turns on the MCP's flow tools for the app (`bootstrapp-flows`).
 
 ## Named views
 

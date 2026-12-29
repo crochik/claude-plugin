@@ -19,7 +19,7 @@ kit has one skill for each:
 
 Call them **classes** when talking to the user. The platform stores each one as
 an `ObjectType` record, which is why tool arguments and manifest keys keep that
-name (`fullObjectType`, `baseObjectType`, `referenceObjectType`, ...) and the
+name (`objectType`, `fullObjectType`, `baseObjectType`, `referenceObjectType`, ...) and the
 designer says "object type"; use those names only where a tool or file needs
 them. Users who know the platform may still say "object type" or "ObjectType":
 they mean a class, so treat the words as the same thing and answer in terms of
@@ -152,14 +152,16 @@ publish/deploy, assistants, form themes).
 | `invoke_action` | Run an action's stored script now, as the owner (real writes), optionally with a profile's access (`profileName`) or another time limit (`timeoutSeconds`, default 60, at most 600; 3600 when the client supports MCP tasks). From such a client a run longer than a few seconds comes back as a task the client polls; `run_object_action`, `publish_app` and `deploy_app` do the same. |
 | `get_object_class` | Read one class in full: type, base, indexed fields, foreign keys (with `criteria`), and its API schemas (read/create/update plus dependencies). `view: "stored"` returns the class document as saved instead (own fields with their stored types, relations with criteria, unique indexes, collection, initial flow/status), with no profile; a class no app owns (`o365.*`, `system.*`, ...) is always read that way when `appName` is left out. |
 | `set_class_full_text_search` | Turn a class's `#text` search on or off without sending the class again. |
-| `get_namespaces`, `get_object_classes` | List what exists (names only, paged). |
+| `set_class_aliases` | Replace a class's `aliases` (other names people use for it, matched by class searches) without sending the class again; needs `Class` in its design permissions, on your own apps' classes too. |
+| `get_namespaces`, `get_object_classes` | List what exists (names only, paged); `search` finds classes by words in their name, label, aliases or description. |
 | `generate_platform_definitions` | URL of the `.d.ts` describing every function a script may call. |
-| `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile than the default (the app's, or any of the account's by id or unique name); `requiredFields` `outputRequired` (default) or `inputOnly` (response models list no required fields, for a client several profiles share); `routes` `current` (default) or `legacy` (the pre-PI.OpenAPI app routes, for an existing client; plugin operations stay current). |
+| `generate_openapi_spec` | URL of the OpenAPI spec for client generation; `profileId` builds it for another profile than the default (the app's, or any of the account's by id or unique name); `requiredFields` `outputRequired` (default) or `inputOnly` (response models list no required fields, for a client several profiles share); `routes` `current` (default) or `legacy` (the pre-PI.OpenAPI app routes, for an existing client; plugin operations stay current); `emptySubclassPlaceholders` `false` drops the placeholder property of subclasses with no fields of their own. |
 | `get_platform_operations`, `replace_profile_platform_operations` | The platform operations (generic forms, user action form/run/menu, lookups, tags, data view, the account's own) a profile opts into for its generated spec; none by default. |
 | `add_oidc_client_redirect` | Allow a login redirect URL. |
 | `get_profiles`, `add_profile`, `replace_profile`, `remove_profile` | Profiles (roles). |
-| `get_class_access`, `replace_class_access`, `remove_class_access`, `replace_action_access` | What a profile may do and see, on classes of apps you own (or, with `GrantAccess` in its design permissions, a class no app owns). |
+| `get_class_access`, `replace_class_access`, `remove_class_access`, `replace_action_access` | What a profile may do and see, on classes of your apps or ones no app owns; changing it needs `GrantAccess` in the class's design permissions. |
 | `get_class_design_access`, `replace_class_design_access` | Who may change a class (definition, actions, flow): its design permissions; see the `bootstrapp-access` skill. |
+| `get_class_views`, `replace_class_view`, `remove_class_view` | A class's saved views as named filters ("Open proposals"): a name, a description in the business's words and criteria, shown by `describe_class` to the profiles they are for so an assistant filters by the right thing, and in the app's lists. Save one when the user explains such a term. Default views are never listed or changed. Not part of the `bootstrapp/` record. See "Views" in `tools.md`. |
 | `replace_class_access_draft` | A profile's access to a class no app owns (`system.*` included): same arguments as `replace_class_access`, added to your class draft for it, which the user applies in the designer. |
 | `get_app_auth`, `replace_app_auth`, `add_oidc_client_origin` | Sign-in providers, sign-up, browser origins. |
 | `get_calculated_claims`, `add_calculated_claim`, `replace_calculated_claim`, `remove_calculated_claim` | Extra token claims from the user, organization and account records (`get_calculated_claims` lists the fields they can read). |
@@ -169,9 +171,9 @@ publish/deploy, assistants, form themes).
 | `get_integration_providers`, `add_integration`, `update_integration`, `remove_integration`, `get_account_integrations`, `set_account_integration`, `remove_account_integration`, `connect_account_integration` | The account's integrations (shared by all its apps): platform-wide providers of third-party services (`twilio`, `sendgrid`, `slack`, `googlechat`, `zoom`, `firebase`, `microsoft`, `google`, `okta`, `salesforce`, `typeform`, `github`, `bootstrappgithub`, and any root adds), each with the same `id` in every account and named by `id` or name; `bootstrappgithub` is the platform's own (`publish_app`, `deploy_app`, backups, the designer's repositories), set up on the server for every account: never add it, and apps never use it. An account admin can also define the account's own providers (`add_integration_provider`, `replace_integration_provider`, `remove_integration_provider`; `get_integration_providers` shows each one's `scope`) for a service the platform has none for, used through the account's own API plugins. The account adds the ones it uses with `add_integration` (an OAuth one with the account's `clientId`, leaving `clientSecret` out for the developer to type in the designer, in the `integration.<provider>.Setup` class the result's `account.designerClasses` names; `account.missing` lists what is still needed; `okta` also its `authority`; `github` optionally a GitHub App, `appId?` / `installationId?`, whose private key the developer pastes in the designer, `integration.github.Setup`, never in chat: GitHub calls then go out as the bot when nobody is connected, or when a script calls `github.asApp()`). A `values` provider's fields can be `multiline` (edited as several lines in the designer), `list` (an array of strings, never a secret) or `referenceObjectType` (a list of record ids, e.g. `AppClient`, picked in the designer; implies `list`); `add_integration_provider` takes the same options. Attach credentials to the account (`set_account_integration` for `values` ones, a list field taking an array of strings, and a required secret left out saved as the placeholder `TBD`, which counts as not set, for the developer to type in the designer's `Connection` class; `connect_account_integration`'s browser link for OAuth ones); users and organizations attach their own from scripts (`@system.integration`). Secrets are never returned: prefer the designer classes for them (`Setup` for the client secret, `Connection` for a `values` provider's secret fields) so they never go through the conversation; if the user still hands you one, only pass it to a tool, never write it to a file, and don't repeat it back. Confirm before adding, changing or removing one. |
 | `connect_github`, `set_publish_repository`, `publish_app`, `deploy_app`, `install_github_app`, `link_github_installation`, `list_github_installations`, `unlink_github_installation` | Move apps between accounts or servers through a GitHub repository, read and written through `bootstrappgithub` (set up on the server), as the developer or as the platform's bot. As the developer: they first run `connect_github` once and open its link, and GitHub then limits publishing and deploying to the repositories they can reach (its GitHub App must be installed on the repository's owner). As the bot: `install_github_app` gives the link that installs the platform's GitHub App on an organization or user (repositories chosen in GitHub), then an account admin who is that GitHub user or an admin of that organization runs `link_github_installation(owner)` once (checked through their own `connect_github` connection); `list_github_installations` shows what the bot can reach. `publish_app` and `deploy_app` take `identity`: `auto` (default: the developer's own connection if they have one, else the bot), `user` or `bot`. Linking and unlinking change what the account can write to: confirm first. `publish_app` opens a pull request with the apps you own (`apps/<name>/`, plus `account/` for account admins); `dryRun` defaults to `true`. `deploy_app` plans that repository at a `ref` into the signed-in account: it matches each class, profile, flow, script, app, client and plugin by an earlier deploy or by name, rewrites ids to this account's, and lists create, update (field before/after), unchanged (`verbose`) and blocked, plus manual steps. `environment` reads `environments/<name>.json` (per app `clientId`, `redirectUris`, `corsOrigins`). Only the dry run exists: apply isn't built yet. Show the user the plan's `summary`. |
 | `get_current_user` | Who is signed in (user, account, role, claims). |
-| `list_object_types`, `describe_object_type`, `find_object`, `filter_objects`, `create_object`, `update_object` | Read and write records (the app's included) with the signed-in user's own access: look at real data, or seed a few records while building. Writes are real. Describe first and use its keys; see "Object data tools" in `tools.md`. Clients use the generated API instead. |
+| `list_classes`, `describe_class`, `find_object`, `filter_objects`, `create_object`, `update_object` | Read and write records (the app's included) with the signed-in user's own access: look at real data, or seed a few records while building. Writes are real. Describe first and use its keys (`describe_class` is the user's view of a class's records, with the `relations` their profile can read, one class at a time: a related record's field is addressed by joining prefixes, e.g. `lead_user_isActive`, only through the relations listed; what is inside a collection is described in its `children` and can't be filtered on; for its definition use `get_object_class`; its `views` say what the account means by words like "open proposals", with criteria `filter_objects` takes as they are); see "Object data tools" in `tools.md`. Clients use the generated API instead. |
 | `open_object_form` | Show the user the platform's own add, edit or view form for a record (their profile's fields and layout), prefilled with `values`; the user saves it and you are told the outcome. A view form also offers Edit (when the user may edit the record), the record's actions that have a form, and related records, each opened in place; you are told when the user switches forms. Only for clients that show interactive pages (MCP Apps); otherwise use `create_object` / `update_object`. See "Forms" in `tools.md`. |
-| `open_action_form` | Show the user an action's own form (an action `list_object_actions` returns with input fields), on a record (`id`) or, for a Class action, on the type; the user runs it from the form and you are told the outcome. Only for MCP Apps clients; otherwise use `run_object_action`. See "Forms" in `tools.md`. |
+| `open_action_form` | Show the user an action's own form (an action `list_object_actions` returns with input fields), on a record (`id`) or, for a Class action, on the class; the user runs it from the form and you are told the outcome. Only for MCP Apps clients; otherwise use `run_object_action`. See "Forms" in `tools.md`. |
 | `list_object_actions`, `run_object_action` | List and run the actions the signed-in user's profile was granted (`replace_action_access`), through the class flow as the API runs them, with the user's own access (elevated / run-as actions keep theirs). Runs are real. For the app's users; while building, test scripts with `invoke_action`. See "Running actions" in `tools.md`. |
 
 List tools return one small page at a time (`limit` default 20,
@@ -185,17 +187,19 @@ Only the app's owner can call the tools that take an app (or a class or
 action of it); see the `bootstrapp-access` skill for the access tools.
 Every tool above except `get_current_user`, the object data tools and the
 two action tools also
-needs **developer access**, an `mcp_role` of `developer` that a platform
-administrator grants on the user. Without it those tools aren't listed: if
+needs **developer access**: a `profile_mcp_bootstrapp` claim of `developer` that a
+platform administrator sets on the profile the user signs in to the MCP
+with (`get_current_user` shows it). Without it those tools aren't listed: if
 only the object data tools show up, tell the user to ask for developer
 access and sign in again, rather than working around it.
 
-Without any `mcp_role` the MCP is **read-only**: only read-only tools are
+With `readonly` in that claim the MCP is **read-only**: only read-only tools are
 listed, so `create_object`, `update_object` and `run_object_action` are
 hidden and refused, whatever the user's profile allows (the record forms
-ignore the role and only follow the user's data access). An
-`mcp_role` of `readwrite` opens them without the app tools; `developer`
-opens both.
+ignore it and only follow the user's data access). `write`
+(or `enabled`) opens them without the app tools; `developer` opens both.
+Without the claim the server refuses every call and says to ask an
+administrator.
 
 The platform facts live on the server, so they always match the deployed
 version. Read the resource before relying on a detail it covers:
@@ -215,8 +219,8 @@ it as a manifest, and keep each foreign key's `relationName` and `criteria`; a c
 group (`{ operator: "Or" | "And", conditions }`) was set in the designer
 and is read only: MCP refuses to write one, and a foreign key sent
 without it clears it, so change that class in the designer; read the local manifest first when there is one);
-`set_class_full_text_search` changes `isFullTextSearchable`, so update the
-manifest to match.
+`set_class_full_text_search` changes `isFullTextSearchable` and
+`set_class_aliases` changes `aliases`, so update the manifest to match.
 
 Download URLs from the generate tools are single use. Fetch them straight to
 disk (`curl -fsSL -o <path> <url>`) and do not print the files: they are large

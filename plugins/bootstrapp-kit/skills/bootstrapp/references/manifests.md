@@ -49,6 +49,9 @@ are stripped before a call. JSON Schema keywords (`$ref`, `$defs`, `$id`,
   `generate_openapi_spec`'s `routes`. `legacy` keeps the routes specs had
   before the app routes moved to PI.OpenAPI, for an existing client that
   still calls them. Leave it unset for new clients.
+  `client.emptySubclassPlaceholders` (optional, default `true`) is passed
+  as `generate_openapi_spec`'s `emptySubclassPlaceholders`; `false` drops
+  the placeholder property of classes with no fields of their own.
 
 ## `classes/<fullObjectType>.json`
 
@@ -183,7 +186,10 @@ variants),
 every property holding ids, with `dictionaryPart` for a dictionary, and
 `relationName` on a string one to name its relation, and optional
 `criteria` limiting the records it can pick, see `bootstrapp-classes`),
-`schema`, `isFullTextSearchable` (optional, default `true`).
+`schema`, `isFullTextSearchable` (optional, default `true`), `aliases`
+(optional: other names people use for one record, e.g. `["claim"]`; to
+remove them all from an applied class set `[]`, since leaving the key out
+keeps the stored ones).
 
 ## `actions/<actionName>.json`
 

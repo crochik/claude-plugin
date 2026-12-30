@@ -162,7 +162,7 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
 - A class meant for several apps can live outside `app.<app_name>` (e.g.
   `shared.crm.Contact`), and a change to another app's class is possible,
   but both go to the user as **class drafts** (`add_class_draft` /
-  `replace_class_draft`): nothing changes until they apply the draft in the
+  `update_class_draft`, below): nothing changes until they apply the draft in the
   designer. Drafts hold one class (no inline objects: `$ref` an embedded
   class, which may be another draft). A draft may join or start its base's
   discriminator (the base may be another pending draft, applied first), but
@@ -172,6 +172,21 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
   database); left out, a new class gets its own collection in the app
   classes' database and an existing one stays where it is. Actions and class event
   scripts don't run on top-level classes outside `app.<app_name>`.
+- **Edit a class outside your app with `update_class_draft`**, directly and
+  without a manifest: read it with `get_object_class`, then pass only what
+  changes (`addFields`, `changeFields`, `removeFields`, `addRelations`,
+  `removeRelations`, `label`, …; see the server's `tools.md`). Everything
+  else stays as it is, and a draft that would change anything else isn't
+  saved. Don't rebuild such a class as a manifest to change it:
+  `replace_class_draft` is a **literal replacement** that removes the fields
+  and relations the manifest doesn't have and changes field types a schema
+  can't describe. Use it only when the manifest is the whole class (one your
+  app proposed) or the user asks to replace it, and show the user what its
+  result says it removes.
+- A draft holds a copy of the class. When the class changes before the user
+  applies it, `get_class_drafts` lists what applying would undo
+  (`overwrites`) and the designer asks before going on: `remove_class_draft`
+  and draft the change again to keep both.
 - Embed a named class with `{"$ref": "#/components/schemas/<full class
   name>"}` on a property, on array `items` (list) or on
   `additionalProperties` (string-keyed dictionary). The target must be an

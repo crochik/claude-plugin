@@ -246,9 +246,10 @@ folder, with `"profileApp": "<this app>"` (format in
 - A class no app owns gets access through a class draft: `plan` sends
   its access file as `replace_class_access_draft`, the user applies it in the
   designer, and it's recorded once `get_class_drafts` no longer lists it.
-  The change is added to your pending draft for that class; a later
-  `replace_class_draft` for it starts again from the stored class, so draft
-  the class first and its access after. When `get_class_design_access`
+  The change is added to your pending draft for that class, and
+  `update_class_draft` adds to the same draft; a later `replace_class_draft`
+  starts again from the stored class, so send that first and the access
+  after. When `get_class_design_access`
   shows `GrantAccess` in `yours`, `replace_class_access` with the same
   arguments applies it at once instead (ask the user which they want; `plan`
   still lists the draft call).

@@ -30,6 +30,13 @@ only through their own tools; the flow tools refuse them. To limit an
 action to some statuses, use `replace_action_statuses` (see
 `bootstrapp-actions`, "Statuses").
 
+Changing a flow, in these tools or the designer's flow builder, needs the
+class's design permissions for each step touched (`Steps`; `ActionScripts` /
+`ClassEvents` for script steps; plus `Elevated` for a script that runs
+elevated or as a profile), on your own app's classes too: see the
+`bootstrapp-access` skill, "Design permissions". Reading a flow takes owning
+the app or any design permission on the class.
+
 ## Words
 
 - **Trigger**: an event that starts steps (a system event such as created or

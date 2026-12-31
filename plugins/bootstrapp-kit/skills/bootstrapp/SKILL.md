@@ -135,7 +135,7 @@ publish/deploy, assistants, form themes).
 | `init_app` | Create the app (once), before any other call for it. Provisions the OIDC client named after the app. If `applied.json` has no `app` entry, call it (with `app.json`'s name, title, description) and record it before the first other backend call. |
 | `add_object_class` | Register one class. Fails if it already exists. |
 | `replace_object_class` | Replace an existing class's definition (same arguments as `add_object_class`). Stored records are not migrated. |
-| `update_class_draft` | Edit an existing class outside `app.<app_name>` as a draft: pass only the fields, relations or settings to add, change or remove. Everything else stays as it is, and it adds to your pending draft for the class. The one to use for any change to a class your app didn't propose; no manifest needed. |
+| `update_class_draft` | Edit an existing class outside `app.<app_name>` as a draft: pass only the fields, relations or settings to add, change, rename or remove (a base class's field is overridden in the class, not changed in the base). Everything else stays as it is, and it adds to your pending draft for the class. The one to use for any change to a class your app didn't propose; no manifest needed. |
 | `add_class_draft`, `replace_class_draft`, `get_class_drafts`, `remove_class_draft` | Classes outside `app.<app_name>` (a namespace several apps share, another app's class, a `system.*` class, one no app owns or with no namespace): propose a new class, or the literal replacement of one (its result lists the fields and relations it removes), as a draft (same arguments as `add_object_class`, `appName` optional: leave it out for a class no app uses yet, so only you get access, plus optional `collectionName`/`databaseName` to pick where its records are kept; no inline objects; a top-level class without a base always gets `_id` with initial value `{{new UUID}}`; a draft may join a discriminated base, e.g. a platform `IntegrationConfiguration` class picked by `IntegrationId`, or start a base's discriminator with its first class's `discriminatorField`, including `_t` (the type field the base needn't declare; values are what the records store, e.g. the C# model's name, not necessarily the class name), and the base may be your own pending draft, applied first; a draft can't make an existing class a discriminated one). Nothing changes until the user applies the draft in the BootstrApp designer, signed in as themselves; list your pending drafts (`includeDefinition: true` adds each draft's class as `get_object_class`' stored view, to check before Apply), or discard one. |
 | `register_action` | Register one action. Refuses a name the class already has. |
 | `replace_action` | Change a registered action's input/output classes, scope, summary, description. |
@@ -321,7 +321,9 @@ When the user wants local definitions pushed:
    only propose the class. `replace_class_draft` makes the class exactly what
    the manifest says: before sending it for a class that is also edited
    elsewhere (its designer, another app), send only your change with
-   `update_class_draft` instead, and record the class the same way. Tell the user the draft is waiting for them in
+   `update_class_draft` instead, and record the class the same way. Run
+   `validate_object_class` on it too: it checks the class as applying the
+   draft would leave it. Tell the user the draft is waiting for them in
    the BootstrApp designer (Object Type Drafts, Design, Apply; the
    designer still says "object type" for a class). Classes
    and drafts that use a drafted class are sent too (their `note` says so)

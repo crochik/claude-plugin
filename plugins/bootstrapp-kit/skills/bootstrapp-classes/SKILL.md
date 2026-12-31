@@ -175,7 +175,11 @@ MCP refuses to write it) limits the records the field can pick, e.g. an
 - **Edit a class outside your app with `update_class_draft`**, directly and
   without a manifest: read it with `get_object_class`, then pass only what
   changes (`addFields`, `changeFields`, `removeFields`, `addRelations`,
-  `removeRelations`, `label`, …; see the server's `tools.md`). Everything
+  `changeRelations`, `removeRelations`, `changeClass`, `label`, …; see the
+  server's `tools.md`). Almost any setting can change, types and names
+  included. Changing a field of the base class overrides it in this class
+  and leaves the base alone. Then run `validate_object_class` and fix the
+  errors the draft brings before asking the user to apply it. Everything
   else stays as it is, and a draft that would change anything else isn't
   saved. Don't rebuild such a class as a manifest to change it:
   `replace_class_draft` is a **literal replacement** that removes the fields

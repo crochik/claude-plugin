@@ -1290,7 +1290,8 @@ function plan(state) {
       // stored base and value again, since drafts can't change them
       const draftArgs = { ...args, ...(collectionName != null ? { collectionName } : {}), ...(databaseName != null ? { databaseName } : {}) };
       const applyFirst = baseObjectType && drafted.has(baseObjectType) ? `; apply the ${baseObjectType} draft first (Apply refuses a base that doesn't exist)` : "";
-      const note = `a class draft: nothing changes until the user applies it in the BootstrApp designer (Object Type Drafts, Design, Apply). Record it only once get_class_drafts no longer lists it${applyFirst}${waitNote ? `; it ${waitNote}` : ""}`;
+      const literal = item.state === "new" ? "" : ". A literal replacement: it removes the fields and relations the manifest doesn't have. If the class is also changed elsewhere, send only your change with update_class_draft instead";
+      const note = `a class draft: nothing changes until the user applies it in the BootstrApp designer (Object Type Drafts, Design, Apply). Record it only once get_class_drafts no longer lists it${applyFirst}${waitNote ? `; it ${waitNote}` : ""}${literal}`;
       calls.push({ tool: item.state === "new" ? "add_class_draft" : "replace_class_draft", record: null, recordAfterApply: ["class", item.name], note, args: draftArgs });
       drafted.add(item.name);
     } else {
